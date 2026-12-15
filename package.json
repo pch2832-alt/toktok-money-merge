@@ -5,7 +5,7 @@
   "description": "톡톡머니머지 — 고양이와 동전 합치기 머지 퍼즐 (앱인토스 미니앱)",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && ait build"
+    "build": "vite build && ait build && cp *.ait .ait"
   },
   "dependencies": {
     "@apps-in-toss/web-framework": "^3.0.0"
