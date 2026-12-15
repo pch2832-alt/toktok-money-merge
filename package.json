@@ -1,0 +1,19 @@
+{
+  "name": "toktok-money-merge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "톡톡머니머지 — 고양이와 동전 합치기 머지 퍼즐 (앱인토스 미니앱)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && ait build"
+  },
+  "dependencies": {
+    "@apps-in-toss/web-framework": "^3.0.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0",
+    "@apps-in-toss/devtools": "latest",
+    "@apps-in-toss/cli": "latest",
+    "typescript": "^5.0.0"
+  }
+}
