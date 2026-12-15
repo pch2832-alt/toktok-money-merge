@@ -1,0 +1,66 @@
+name: Build & Deploy (앱인토스 .ait + GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: 빌드 (.ait + dist)
+    runs-on: ubuntu-latest
+    steps:
+      - name: 체크아웃
+        uses: actions/checkout@v4
+      - name: Node.js 20 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 의존성 설치 (lock 파일이 없으면 npm install)
+        run: npm ci || npm install
+      - name: 빌드 (vite build && ait build)
+        run: npm run build
+      - name: 빌드 산출물 확인
+        run: |
+          echo "== .ait =="
+          ls -la .ait || echo "⚠️ .ait 파일을 찾지 못했습니다 (ait build 로그를 확인하세요)"
+          echo "== dist =="
+          ls -la dist | head -30
+      - name: .ait 번들 아티팩트 업로드 (GitHub에서 바로 다운로드)
+        uses: actions/upload-artifact@v4
+        with:
+          name: toktok-money-merge-ait
+          path: |
+            .ait
+            dist/*.ait
+          if-no-files-found: warn
+          retention-days: 90
+      - name: "Pages 설정 (Source: GitHub Actions 자동 활성화)"
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Pages 아티팩트 업로드
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: GitHub Pages 배포
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Pages 배포
+        id: deployment
+        uses: actions/deploy-pages@v4
