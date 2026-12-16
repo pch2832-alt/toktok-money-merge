@@ -32,19 +32,24 @@ gh run list -R pch2832-alt/toktok-money-merge --workflow build-android-apk.yml
 gh run download <run-id> -R pch2832-alt/toktok-money-merge -n toktok-money-merge-apk -D out/
 ```
 
-## 왜 file:// 가 아니라 WebViewAssetLoader 인가
+## 왜 file:// 가 아니라 https 오리진인가
 
 브리프의 `file:///android_asset/www/index.html` 대신, 같은 로컬 파일을
-`https://appassets.androidplatform.net/assets/www/index.html` 로 서빙합니다(androidx `WebViewAssetLoader`).
+`https://appassets.androidplatform.net/assets/www/index.html` 로 읽습니다(`MainActivity.shouldInterceptRequest` 가
+APK 안의 `assets/www` 를 그대로 돌려줌 — 외부 라이브러리·네트워크 없음, INTERNET 권한도 없음).
 
-- 게임은 vite 빌드 결과물이라 **ES 모듈 스크립트**로 로드되는데, `file://`(origin `null`)에서는
+- 게임은 ES 모듈 스크립트로 로드되는데, `file://`(origin `null`)에서는
   모듈 스크립트 요청이 CORS 로 차단되어 게임이 뜨지 않습니다.
 - `localStorage`(최고점수 저장)와 `AudioContext` 도 `file://` 에서는 오리진/보안 제약을 받습니다.
-- AssetLoader 는 네트워크를 쓰지 않고 APK 안의 파일을 https 오리진으로 제공하므로,
-  오프라인·무권한 상태에서 게임과 칩튠 BGM/효과음이 모두 정상 동작합니다.
+- 가상 호스트로 서빙하면 오프라인·무권한 상태에서도 게임과 칩튠 BGM/효과음이 모두 정상 동작합니다.
 
 요청하신 WebSettings 는 그대로 적용했습니다: `javaScriptEnabled`, `domStorageEnabled`,
 `allowFileAccess`, `mediaPlaybackRequiresUserGesture=false`.
+
+## 의존성
+
+없음. `android.jar` 만으로 빌드됩니다(androidx 미사용). GitHub Actions 없이도 아래처럼 수동 빌드가 가능합니다:
+`aapt2 compile → aapt2 link → javac → d8 → classes.dex 삽입 → zipalign → apksigner`.
 
 ## 서명 키 관리 (중요)
 

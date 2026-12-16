@@ -1,1 +1,0 @@
-빌드 시 `dist/` 내용이 이 폴더로 복사된다 (GitHub Actions: .github/workflows/build-android-apk.yml).
