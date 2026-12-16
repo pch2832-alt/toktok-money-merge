@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 게임 배경(크림)과 같은 색. 앱 시작 순간의 흰 화면 깜빡임을 없앤다. -->
+    <color name="app_bg">#FFF7EF</color>
+    <color name="ic_launcher_background">#FFF4E4</color>
+</resources>

@@ -1,0 +1,81 @@
+/*
+ * 톡톡머니머지 — Android WebView 래퍼 빌드 스크립트
+ * -------------------------------------------------
+ * 웹 게임(index.html + src/*.js)은 빌드 시 `dist/` → `app/src/main/assets/www/` 로 복사된다.
+ * 릴리스 서명 정보는 저장소에 남기지 않고 GitHub Actions 환경변수로만 받는다.
+ *   ANDROID_KEYSTORE_PATH / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD
+ */
+plugins {
+    id 'com.android.application'
+}
+
+def keystorePath = System.getenv('ANDROID_KEYSTORE_PATH')
+def keystorePassword = System.getenv('ANDROID_KEYSTORE_PASSWORD')
+def keyAlias = System.getenv('ANDROID_KEY_ALIAS') ?: 'toktok'
+def keyPassword = System.getenv('ANDROID_KEY_PASSWORD') ?: keystorePassword
+def hasSigning = keystorePath && new File(keystorePath).exists() && keystorePassword
+
+android {
+    namespace 'com.toktok.moneymerge'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.toktok.moneymerge'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+        resConfigs 'ko', 'en'
+    }
+
+    signingConfigs {
+        release {
+            if (hasSigning) {
+                storeFile file(keystorePath)
+                storePassword keystorePassword
+                keyAlias keyAlias
+                keyPassword keyPassword
+                storeType 'PKCS12'
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (hasSigning) {
+                signingConfig signingConfigs.release
+            }
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            applicationIdSuffix '.debug'
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packagingOptions {
+        resources {
+            excludes += ['META-INF/*.version', 'META-INF/LICENSE*', 'META-INF/NOTICE*']
+        }
+    }
+
+    lint {
+        abortOnError false
+    }
+}
+
+dependencies {
+    // 로컬 에셋을 https://appassets.androidplatform.net/ 오리진으로 서빙하기 위한 WebViewAssetLoader
+    implementation 'androidx.webkit:webkit:1.11.0'
+    implementation 'androidx.annotation:annotation:1.8.2'
+}
