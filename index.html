@@ -782,6 +782,7 @@ TossBridge.applyHostTheme();
    ===================================================================== */
 const Sound = (() => {
   let ctx = null, master = null, enabled = true, unlocked = false, noiseBuf = null;
+  let bgmGain = null, bgmTimer = null, bgmStep = 0, bgmNext = 0;
   const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21]; // 펜타토닉 (단계별 상승)
   /* 호출 계수기 — 소리는 실제 출력과 별개로 '어떤 효과음이 언제 울렸는지' 검증하는 용도 */
   const counts = {};
@@ -800,14 +801,33 @@ const Sound = (() => {
     }catch(e){ ctx = null; }
     return ctx;
   }
+  /* iOS WKWebView 는 백그라운드 복귀 시 AudioContext 가 'suspended' 뿐 아니라
+     'interrupted' 나 먹통 상태로 남는다. state !== 'running' 이면 무조건 깨우고,
+     'closed' 이거나 resume() 이 실패하면 컨텍스트를 새로 만든다. */
+  function rebuild(){
+    ctx = null; master = null; noiseBuf = null; bgmGain = null;
+    return ensure();
+  }
   function resume(){
     if (!ctx) return;
-    if (ctx.state === 'suspended') ctx.resume().catch(()=>{});
+    if (ctx.state === 'running') return;
+    if (ctx.state === 'closed'){ rebuild(); return; }
+    try{
+      const p = ctx.resume();
+      if (p && typeof p.catch === 'function'){
+        p.catch(() => { rebuild(); });
+      }
+    }catch(e){ rebuild(); }
+  }
+  /* 컨텍스트를 'running' 으로 보장하고 실제 살아 있는 컨텍스트를 돌려준다 */
+  function alive(){
+    if (!ensure()) return null;
+    resume();
+    return ctx;
   }
   function tone({freq, dur = .12, type = 'sine', gain = .5, when = 0, slide = 0, attack = .004}){
     if (!enabled) return;
-    const c = ensure(); if (!c) return;
-    resume();
+    const c = alive(); if (!c) return;
     const t0 = c.currentTime + when;
     const osc = c.createOscillator(), g = c.createGain();
     osc.type = type;
@@ -822,8 +842,7 @@ const Sound = (() => {
   /* 짧은 노이즈 버스트 — "찰진" 어택(착지·짤랑)을 만든다 */
   function noise({dur = .16, gain = .12, freq = 1200, when = 0, q = .9, type = 'bandpass'} = {}){
     if (!enabled) return;
-    const c = ensure(); if (!c) return;
-    resume();
+    const c = alive(); if (!c) return;
     if (!noiseBuf){
       try{
         const n = Math.floor(c.sampleRate * .4);
@@ -843,10 +862,150 @@ const Sound = (() => {
     src.start(t0); src.stop(t0 + dur + .02);
   }
 
+
+  /* ────────────────────────────────────────────────────────────────
+     배경음(BGM) — 직접 합성한 오리지널 칩튠 루프 (138 BPM · 8마디)
+     · 외부 음원 0: 오실레이터·노이즈로만 만든 멜로디/베이스/드럼
+     · 효과음이 묻히지 않도록 전용 게인(bgmGain)으로 효과음보다 낮게 깐다
+     ──────────────────────────────────────────────────────────────── */
+  const BGM_BPM = 138;
+  const BGM_S16 = 60 / BGM_BPM / 4;        /* 16분음표 길이(초) */
+  const BGM_BARS = 8;
+  const BGM_STEPS = BGM_BARS * 16;
+  const BGM_VOL = 0.11;                    /* 효과음 대비 약 1/4 크기 */
+  const BGM_BASE = {C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
+  /* 8마디 멜로디 — 마디마다 16칸(16분음표), '.'은 쉼표 */
+  const BGM_MEL = [
+    'E5 . G5 . C6 . E6 . D6 . C6 . G5 . E5 .',
+    'A5 . C6 . E6 . A6 . G6 . E6 . C6 . A5 .',
+    'F5 . A5 . C6 . F6 . E6 . C6 . A5 . F5 .',
+    'G5 . B5 . D6 . G6 . F6 . D6 . B5 . G5 .',
+    'C6 . E6 . G6 . E6 . D6 . E6 . G6 . C6 .',
+    'A5 . E6 . C6 . A5 . B5 . C6 . E6 . A5 .',
+    'F5 . C6 . A5 . F5 . G5 . A5 . C6 . F5 .',
+    'G5 . D6 . B5 . G5 A5 B5 C6 D6 E6 F6 G6 A6 B6',
+  ].map(line => line.trim().split(/\s+/));
+  /* 마디별 베이스 [으뜸음, 5도] — 8분음표로 번갈아 짚는다 */
+  const BGM_BASS = [
+    ['C3', 'G3'], ['A2', 'E3'], ['F2', 'C3'], ['G2', 'D3'],
+    ['C3', 'G3'], ['A2', 'E3'], ['F2', 'C3'], ['G2', 'D3'],
+  ];
+  function bgmHz(nm){
+    if (!nm || nm === '.') return 0;
+    const m = /^([A-G]#?)(-?\d+)$/.exec(nm);
+    if (!m) return 0;
+    const midi = BGM_BASE[m[1]] + (parseInt(m[2], 10) + 1) * 12;
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+  function bgmNote(freq, t0, dur, type, gain, glide){
+    const c = ctx;
+    if (!c || !bgmGain || !freq) return;
+    const osc = c.createOscillator(), g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (glide) osc.frequency.exponentialRampToValueAtTime(Math.max(30, freq * glide), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain, t0 + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g); g.connect(bgmGain);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+  }
+  function bgmHat(t0, dur, gain){
+    const c = ctx;
+    if (!c || !bgmGain) return;
+    if (!noiseBuf){
+      try{
+        const n = Math.floor(c.sampleRate * .4);
+        noiseBuf = c.createBuffer(1, n, c.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+      }catch(e){ return; }
+    }
+    const src = c.createBufferSource(); src.buffer = noiseBuf;
+    const flt = c.createBiquadFilter(); flt.type = 'highpass'; flt.frequency.value = 6000;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain, t0 + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(flt); flt.connect(g); g.connect(bgmGain);
+    src.start(t0); src.stop(t0 + dur + 0.02);
+  }
+  function bgmScheduleStep(step, t0){
+    const bar = Math.floor(step / 16) % BGM_BARS;
+    const s = step % 16;
+    /* 리드(멜로디) */
+    const mel = BGM_MEL[bar][s];
+    if (mel && mel !== '.'){
+      const f = bgmHz(mel);
+      const accent = (s % 8 === 0);
+      bgmNote(f, t0, accent ? 0.15 : 0.105, 'square', accent ? 0.10 : 0.075, 0.995);
+      bgmNote(f * 2, t0 + 0.004, 0.06, 'triangle', 0.02);   /* 옥타브 위 반짝임 */
+    }
+    /* 베이스 — 8분음표로 으뜸음/5도 교대 */
+    if (s % 2 === 0){
+      const pair = BGM_BASS[bar];
+      const nm = ((s / 2) % 2 === 0) ? pair[0] : pair[1];
+      bgmNote(bgmHz(nm), t0, 0.16, 'triangle', 0.15, 0.99);
+    }
+    /* 킥 — 1·3박 */
+    if (s === 0 || s === 8) bgmNote(110, t0, 0.12, 'sine', 0.2, 0.55);
+    /* 하이햇 */
+    if (s % 2 === 1) bgmHat(t0, 0.025, 0.045);
+    if (s === 14) bgmHat(t0, 0.07, 0.03);
+  }
+  function bgmTick(){
+    const c = ctx;
+    if (!c || !bgmGain || c.state !== 'running') return;
+    if (bgmNext < c.currentTime) bgmNext = c.currentTime + 0.05;
+    while (bgmNext < c.currentTime + 0.25){
+      bgmScheduleStep(bgmStep, bgmNext);
+      bgmNext += BGM_S16;
+      bgmStep = (bgmStep + 1) % BGM_STEPS;
+    }
+  }
+  function bgmStart(){
+    if (!enabled || !unlocked) return;
+    const c = ensure(); if (!c) return;
+    if (!bgmGain || bgmGain.context !== c){
+      try{
+        bgmGain = c.createGain();
+        bgmGain.gain.value = 0.0001;
+        bgmGain.connect(master);
+      }catch(e){ bgmGain = null; return; }
+    }
+    if (!bgmTimer){
+      bgmNext = c.currentTime + 0.1;
+      bgmTimer = setInterval(bgmTick, 50);
+    }
+    try{
+      const t = c.currentTime;
+      bgmGain.gain.cancelScheduledValues(t);
+      bgmGain.gain.setValueAtTime(Math.max(0.0001, bgmGain.gain.value), t);
+      bgmGain.gain.linearRampToValueAtTime(BGM_VOL, t + 0.8);
+    }catch(e){}
+    bgmTick();
+  }
+  function bgmStop(){
+    if (bgmTimer){ clearInterval(bgmTimer); bgmTimer = null; }
+    if (bgmGain && ctx){
+      try{
+        const t = ctx.currentTime;
+        bgmGain.gain.cancelScheduledValues(t);
+        bgmGain.gain.setValueAtTime(Math.max(0.0001, bgmGain.gain.value), t);
+        bgmGain.gain.linearRampToValueAtTime(0.0001, t + 0.12);
+      }catch(e){}
+    }
+  }
+
   const API = {
-    unlock(){ unlocked = true; ensure(); resume(); },
+    unlock(){ unlocked = true; ensure(); resume(); bgmStart(); },
     get enabled(){ return enabled; },
-    setEnabled(v){ enabled = v; if (v) { ensure(); resume(); } },
+    setEnabled(v){
+      enabled = v;
+      if (v){ ensure(); resume(); bgmStart(); }
+      else { bgmStop(); }
+    },
+    get bgmOn(){ return !!bgmTimer; },
     get counts(){ return Object.assign({}, counts); },
     get last(){ return lastCall; },
     resetCounts(){ for (const k in counts) delete counts[k]; lastCall = ''; },
@@ -931,9 +1090,10 @@ const Sound = (() => {
     },
     tap(){ mark('tap'); tone({freq: 880, dur: .05, type: 'sine', gain: .12, slide: 1.08}); },
     suspend(){
+      bgmStop();
       if (ctx && ctx.state === 'running') ctx.suspend().catch(()=>{});
     },
-    resume(){ resume(); },
+    resume(){ resume(); bgmStart(); },
   };
   return API;
 })();
@@ -2659,6 +2819,21 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 let paused = false;
+
+/* iOS WKWebView 복귀 보정 — visibilitychange 가 오지 않거나, 돌아온 뒤에도
+   AudioContext 가 'interrupted'/'suspended' 로 멈춰 있는 경우를 깨운다.
+   (소리를 끈 상태에서는 건드리지 않는다) */
+function wakeAudio(){
+  if (!Sound.enabled) return;
+  try{ Sound.unlock(); }catch(e){}
+  try{ Sound.resume(); }catch(e){}
+}
+window.addEventListener('pageshow', () => {
+  wakeAudio();
+  if (paused){ paused = false; lastT = performance.now(); }
+}, {passive: true});
+window.addEventListener('focus', wakeAudio, {passive: true});
+document.addEventListener('touchend', wakeAudio, {passive: true});
 
 /* =====================================================================
    14. 메인 루프
