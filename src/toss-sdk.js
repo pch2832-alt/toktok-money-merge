@@ -1,5 +1,5 @@
 /* =====================================================================
-   톡톡머니머지 — 앱인토스 SDK v3 브릿지 (ES 모듈)
+   졸부되기톡톡 — 앱인토스 SDK v3 브릿지 (ES 모듈)
    ---------------------------------------------------------------------
    index.html(게임 본체)은 이 파일을 <script type="module"> 로 불러오기만 하고,
    SDK 호출은 전부 window.__TOKTOK_TOSS_SDK 를 거쳐서만 한다.
@@ -12,6 +12,8 @@
    사용하는 v3 도메인 API
      Game.setLeaderboardScore({ score })   점수 제출
      Game.openLeaderboard()                토스게임센터 리더보드 열기
+     Ads.loadFullScreenAd / Ads.showFullScreenAd   보상형·전면 광고 (v1.2.0)
+     GoogleAdMob                           구버전 호환 폴백
      User.getAnonymousKey()                익명 사용자 키
      Screen.close()                        미니앱 닫기
      SafeArea.get() / SafeArea.subscribe() safe area 여백
@@ -38,6 +40,9 @@ try {
     SafeArea: pick('SafeArea') || pick('SafeAreaInsets'),
     Device: pick('Device'),
     Environment: pick('Environment'),
+    /* v1.2.0 — 보상형 광고 v3 도메인 (GoogleAdMob 은 구버전 호환 폴백) */
+    Ads: pick('Ads'),
+    GoogleAdMob: pick('GoogleAdMob'),
   };
   try { window.dispatchEvent(new Event('toktok:toss-sdk-ready')); } catch (e) {}
 } catch (e) {

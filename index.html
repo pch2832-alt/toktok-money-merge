@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#FFF7EF">
-<title>톡톡! 머니 머지</title>
+<title>졸부되기톡톡</title>
 <style>
 /* ============================================================
-   톡톡! 머니 머지 — 토스 인앱(앱인토스) 출시 목표 프로토타입
+   졸부되기톡톡 (v1.2.0) — 토스 인앱(앱인토스) 출시 목표 프로토타입
    단일 파일 / 외부 요청 0 / 앱인토스 웹뷰 + 로컬 브라우저 모두 동작
+   v1.2.0 — 닉네임 저장 · 순위판 · 보상형 광고 SDK 연동
    테마: 크림·파스텔 "아기자기" (핀테크풍 차가운 블루 → 따뜻한 살구/버터)
    ============================================================ */
 :root{
@@ -152,7 +153,7 @@ header{padding:6px 14px 4px;display:flex;flex-direction:column;gap:8px;flex:none
 @media (prefers-color-scheme: dark){
   .skin-chip[aria-pressed="true"]{background:linear-gradient(180deg,#332720,#2C211B);border-color:#8A5A3C;}
 }
-.hud-top{display:grid;grid-template-columns:44px 1fr 44px 44px;align-items:center;gap:8px;}
+.hud-top{display:grid;grid-template-columns:44px 1fr 44px 44px 44px;align-items:center;gap:8px;}
 .icon-btn{
   height:44px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);color:var(--sub);
   font-size:17px;font-weight:700;display:grid;place-items:center;
@@ -469,6 +470,80 @@ html[data-mode="buldak"] #stageBanner{background:linear-gradient(180deg,#FFF3C4,
 .shop-card .eq-flag{position:absolute;top:6px;right:6px;background:#3FA785;color:#fff;font-size:8.5px;font-weight:900;padding:2px 6px;border-radius:8px;}
 @media (prefers-color-scheme: dark){ .shop-card{background:linear-gradient(180deg,#2A2019,#241B16);} .shop-card .thumb{background:radial-gradient(circle at 50% 42%,#3A2C22 0 38%,#2B2019 100%);border-color:#3E3027;} .shop-card.equipped{background:linear-gradient(180deg,#1E332B,#182A24);} }
 @media (max-width:350px){ .hud-sub{grid-template-columns:1fr 1fr;} .hud-sub .chip:last-child{display:none;} .shop-grid{grid-template-columns:1fr 1fr;} }
+
+/* ============================================================
+   v1.2.0 — 닉네임 · 순위판 · 광고 상태
+   ============================================================ */
+.nick-box{display:flex;gap:8px;align-items:center;}
+.nick-input{
+  flex:1;min-width:0;height:46px;border-radius:14px;border:1.5px solid var(--line);
+  background:var(--surface);color:var(--text);font-family:inherit;font-size:14px;font-weight:800;
+  padding:0 13px;outline:none;letter-spacing:-.01em;box-shadow:var(--shadow-sm);
+  user-select:text;-webkit-user-select:text;
+}
+.nick-input::placeholder{color:#B9A693;font-weight:700;}
+.nick-input:focus{border-color:#FF9E74;box-shadow:0 0 0 3px rgba(255,158,116,.22);}
+.nick-save{
+  flex:none;height:46px;padding:0 14px;border:none;border-radius:14px;
+  font-family:'Jua','Pretendard',system-ui,sans-serif;font-size:14px;color:#45190A;
+  background:linear-gradient(180deg,#FFD166,#FFB93C);box-shadow:0 3px 0 #D99A1D;
+}
+.nick-save:active{transform:translateY(2px);}
+.nick-hint{font-size:11px;font-weight:800;color:var(--sub);margin-top:6px;}
+.hud-nick{
+  position:absolute;left:8px;top:8px;z-index:4;display:inline-flex;align-items:center;gap:4px;
+  max-width:60%;height:26px;padding:0 10px;border-radius:13px;border:1.5px solid #FFE0C4;
+  background:rgba(255,252,246,.92);color:#7A4B2A;font-size:11px;font-weight:900;
+  box-shadow:0 2px 0 rgba(205,157,114,.16);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-family:'Pretendard',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ .hud-nick{background:rgba(42,32,25,.9);border-color:#5A432F;color:#FFE7CC;} }
+.over-nick{font-size:12px;font-weight:900;color:#7A4B2A;margin-top:6px;}
+.over-rank{
+  display:inline-block;margin-top:8px;font-size:12px;font-weight:900;color:#0E6149;
+  background:linear-gradient(180deg,#EFFFF7,#D5F7E8);border:1.5px solid #B9EBD8;border-radius:11px;padding:5px 11px;
+}
+.over-rank.top{color:#7B3D12;background:linear-gradient(180deg,#FFF7D8,#FFE7A2);border-color:#FFDC8B;}
+/* 순위판 */
+.board-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.board-me{font-size:12px;font-weight:900;color:#7A4B2A;background:#FFF1DF;border:1.5px solid #FFE0C4;border-radius:11px;padding:4px 9px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.board-sub{font-size:12px;line-height:1.5;color:var(--sub);font-weight:700;margin-top:4px;display:block;}
+.board-tabs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+.board-tab{height:32px;padding:0 11px;border-radius:11px;border:1.5px solid var(--line);background:var(--surface);color:var(--sub);font-size:11.5px;font-weight:900;}
+.board-tab[aria-pressed="true"]{background:linear-gradient(180deg,#FFE7C7,#FFD4A7);border-color:#FFB57D;color:#7B3D12;}
+.toss-rank-card{
+  display:flex;align-items:center;gap:10px;justify-content:space-between;
+  border:1.5px solid #BFD9FF;border-radius:16px;padding:10px 11px;
+  background:linear-gradient(180deg,#F2F8FF,#E6F1FF);margin-top:10px;
+}
+.toss-rank-card .trc-info{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.toss-rank-card b{font-size:12.5px;color:#1B4B8A;}
+.toss-rank-card span{font-size:10.5px;font-weight:800;color:#4A6E9E;line-height:1.35;}
+.btn.tiny{height:36px;padding:0 12px;border-radius:12px;font-size:12px;flex:none;white-space:nowrap;}
+.board-myrec{margin-top:8px;font-size:11.5px;font-weight:900;color:#0E6149;background:#EFFFF7;border:1.5px solid #B9EBD8;border-radius:12px;padding:7px 10px;text-align:center;}
+.board-list{margin-top:10px;display:flex;flex-direction:column;gap:6px;padding-bottom:4px;}
+.board-row{
+  display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:8px;
+  border:1.5px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--surface);
+}
+.board-row.me{border-color:#FF9E74;background:linear-gradient(180deg,#FFFCF6,#FFF0DF);box-shadow:0 2px 0 rgba(255,139,92,.28);}
+.board-row .rk{font-family:'Jua',system-ui,sans-serif;font-size:14px;text-align:center;color:#A1662C;}
+.board-row.top1 .rk{color:#D99A1D;}
+.board-row .who{min-width:0;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;color:var(--text);}
+.board-row .who .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.board-row .who .em{font-size:15px;flex:none;}
+.board-row .sc{font-size:12.5px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--text);white-space:nowrap;}
+.badge{flex:none;font-size:9px;font-weight:900;border-radius:7px;padding:2px 5px;white-space:nowrap;}
+.badge.me{background:#FF9A7B;color:#FFF6EC;}
+.badge.rival{background:#EFE7DD;color:#8A7461;}
+.board-next{margin-top:8px;text-align:center;font-size:11.5px;font-weight:900;color:#96622D;background:#FFF4E7;border-radius:12px;padding:7px 9px;}
+.board-foot{font-size:10px;font-weight:700;color:#A99582;line-height:1.45;margin-top:8px;}
+/* 오프라인(피클) 에디션 — 광고/토스 안내 숨김 */
+html.offline .ad-tag{display:none !important;}
+html.offline .toss-rank-card{display:none !important;}
+html.offline .toss-only{display:none !important;}
+html.offline #adSheet{display:none !important;}
+@media (max-width:350px){ .hud-top{grid-template-columns:38px 1fr 38px 38px 38px;gap:5px;} .icon-btn{height:38px;} }
 </style>
 <!-- 원스토어 H5 Game SDK 브릿지 (ES 모듈). 게임 코드보다 먼저 로드해야 하며,
      원스토어 앱·등록 검증 도구가 아니면 조용히 비활성화되고 게임은 그대로 동작한다.
@@ -511,6 +586,7 @@ html[data-mode="buldak"] #stageBanner{background:linear-gradient(180deg,#FFF3C4,
         <span class="score-label">번 금액</span>
         <strong id="score">0원</strong>
       </div>
+      <button id="btnBoard" class="icon-btn" aria-label="순위판">🏆</button>
       <button id="btnHelp" class="icon-btn" aria-label="게임 방법">?</button>
       <button id="btnExit" class="icon-btn" aria-label="종료">✕</button>
     </div>
@@ -528,6 +604,7 @@ html[data-mode="buldak"] #stageBanner{background:linear-gradient(180deg,#FFF3C4,
   </header>
 
   <div id="stage">
+    <button id="hudNick" class="hud-nick" type="button" aria-label="내 닉네임 · 순위판 열기">🏷️ <span id="hudNickText">익명 졸부</span></button>
     <canvas id="game"></canvas>
     <div class="hint" id="hint">남자 사람이 동전을 떨어뜨려요!
 같은 금액끼리 합쳐보세요</div>
@@ -548,10 +625,17 @@ html[data-mode="buldak"] #stageBanner{background:linear-gradient(180deg,#FFF3C4,
   <div class="panel">
     <div class="grabber"></div>
     <div class="start-hero">
-      <div class="signature"><span class="sig-title">톡톡! 머니 머지</span><span class="sig-badge">v1.1.1</span></div>
+      <div class="signature"><span class="sig-title">졸부되기톡톡</span><span class="sig-badge">v1.2.0</span></div>
       <p class="lead">난이도를 고르고, 남자 사람 · 여자 사람 · 외계인과 함께<br>빈민촌에서 초호화 펜트하우스까지 부자가 되어 보세요!</p>
     </div>
     <div class="body">
+      <div class="sect-title">🏷️ 내 닉네임 <span style="font-weight:700;color:#A99582;">(2~10자 · 순위판에 표시돼요)</span></div>
+      <div class="nick-box">
+        <input id="nickInput" class="nick-input" type="text" maxlength="10" placeholder="예: 황금손찬혁" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="닉네임 (2~10자)">
+        <button class="nick-save" id="btnNickSave" type="button">저장</button>
+      </div>
+      <div class="nick-hint" id="nickHint">비워 두면 ‘익명 졸부’로 표시돼요.</div>
+      <div style="height:14px"></div>
       <div class="sect-title">🎚️ 난이도 4단계</div>
       <div class="mode-grid" id="startModes"></div>
       <div style="height:14px"></div>
@@ -559,6 +643,9 @@ html[data-mode="buldak"] #stageBanner{background:linear-gradient(180deg,#FFF3C4,
       <div class="start-char-row" id="startChars"></div>
       <div class="start-shop-line">
         <button class="btn secondary" id="startShopBtn">🛍️ 상점에서 코스튬 사기 <span id="startPointsMini">0P</span></button>
+      </div>
+      <div class="start-shop-line" style="margin-top:8px;">
+        <button class="btn secondary" id="startBoardBtn">🏆 순위판 보기</button>
       </div>
       <div class="hud-tip">💡 동전을 잡고 제한시간 안에 던지세요 · 💣 폭탄공은 동전을 흩뜨려요!</div>
     </div>
@@ -605,7 +692,7 @@ html[data-mode="buldak"] #stageBanner{background:linear-gradient(180deg,#FFF3C4,
       <div class="sect-title">💰 돈이 커지는 순서</div>
       <div class="evo" id="evoList"></div>
       <div style="height:18px"></div>
-      <div class="sect-title">🎮 조작법 · v1.1.1 새 규칙</div>
+      <div class="sect-title">🎮 조작법 · v1.2.0 새 규칙</div>
       <div class="howto">
         <div class="rule"><span class="no">1</span><div>화면을 <b>좌우로 움직여</b> 위치를 잡고, <b>손을 떼면</b> 동전이 떨어져요.</div></div>
         <div class="rule"><span class="no">2</span><div>같은 금액끼리 합치면 <b>점점 큰 지폐</b>가 되고, 마지막엔 <b>골드바 → 다이아</b>까지 만들어요.</div></div>
@@ -614,6 +701,7 @@ html[data-mode="buldak"] #stageBanner{background:linear-gradient(180deg,#FFF3C4,
         <div class="rule"><span class="no">5</span><div><b>💣 폭탄공</b>이 나오면 던진 뒤 잠깐 뒤에 <b>BOOM!</b> 터져서 주변 동전을 확 흩뜨려요.</div></div>
         <div class="rule"><span class="no">6</span><div>점수를 쌓으면 <b>Stage 1 → 10</b>! 빈민촌 → 구도심 → 아파트 → 번화가 → 초호화 펜트하우스로 배경이 변해요.</div></div>
         <div class="rule"><span class="no">7</span><div><b>쉬운 · 중간 · 어려운 · 불닭 모드</b>로 제한시간·폭탄·원하는 않는 동전 확률이 달라져요. 합치면 <b>P(포인트)</b>를 모아 상점에서 <b>옷·신발·장신구 30종</b>을 살 수 있어요.</div></div>
+        <div class="rule"><span class="no">8</span><div>시작 전 <b>닉네임</b>을 설정하고 <b>🏆 순위판</b>에서 라이벌(기준 기록)과 겨뤄 보세요! 내 기록·닉네임·구매한 코스튬은 이 기기에 저장돼 재접속해도 그대로 남아요.</div></div>
       </div>
     </div>
     <div class="actions">
@@ -645,7 +733,9 @@ html[data-mode="buldak"] #stageBanner{background:linear-gradient(180deg,#FFF3C4,
       <div class="caps" id="overCaps">오늘 번 금액</div>
       <div class="amount" id="overAmount">0원</div>
       <div class="caps" id="overBest">최고 기록 0원</div>
-      <span class="newbest" id="newBestTag" style="display:none">🏆 신기록!</span>
+      <div class="over-nick" id="overNick">🏷️ 익명 졸부</div>
+      <div class="over-rank" id="overRank" style="display:none">🏆 1위</div>
+      <div><span class="newbest" id="newBestTag" style="display:none">🏆 신기록!</span></div>
     </div>
     <div class="result-stats">
       <div class="stat"><div class="k">합체</div><div class="v" id="overMerges">0회</div></div>
@@ -656,10 +746,50 @@ html[data-mode="buldak"] #stageBanner{background:linear-gradient(180deg,#FFF3C4,
       <button class="btn primary" id="btnRevive">📺 광고 보고 부활하기</button>
       <button class="btn secondary" id="btnAgain">다시 하기</button>
       <div class="actions-row">
-        <button class="btn text" id="btnRank">🏆 랭킹</button>
+        <button class="btn text" id="btnRank">🏆 순위판</button>
         <button class="btn text" id="btnGiveUp">그만할게요</button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- 🏆 순위판 (토스 공식 랭킹 + 인게임 라이벌 순위판) -->
+<div class="sheet" id="boardSheet">
+  <div class="dim" data-close></div>
+  <div class="panel">
+    <div class="grabber"></div>
+    <div class="board-head">
+      <h2>🏆 순위판</h2>
+      <span class="board-me" id="boardMeNick">🏷️ 익명 졸부</span>
+    </div>
+    <span class="board-sub" id="boardSub">토스 공식 전체 순위와 인게임 라이벌 기준 기록을 함께 볼 수 있어요.</span>
+    <div class="board-tabs" id="boardTabs">
+      <button type="button" class="board-tab" data-board="all" aria-pressed="true">🏆 전체</button>
+      <button type="button" class="board-tab" data-board="easy" aria-pressed="false">🌱 쉬움</button>
+      <button type="button" class="board-tab" data-board="mid" aria-pressed="false">🔥 중간</button>
+      <button type="button" class="board-tab" data-board="hard" aria-pressed="false">⚡ 어려움</button>
+      <button type="button" class="board-tab" data-board="buldak" aria-pressed="false">🌶️ 불닭</button>
+    </div>
+    <div class="body">
+      <div class="toss-rank-card" id="tossRankCard">
+        <div class="trc-info">
+          <b>🏅 토스 공식 랭킹 (전체 유저)</b>
+          <span id="tossRankNote">토스 앱에서 전국 유저 순위를 확인해요.</span>
+        </div>
+        <button class="btn primary tiny" id="btnTossBoard" type="button">토스 전체 순위 보기</button>
+      </div>
+      <div class="board-myrec" id="boardMyRec">내 최고 기록 0원 · 최근 기록 0원</div>
+      <div class="board-list" id="boardList"></div>
+      <div class="board-next" id="boardNext" style="display:none"></div>
+      <div style="margin-top:10px;">
+        <div class="nick-box">
+          <input id="boardNickInput" class="nick-input" type="text" maxlength="10" placeholder="예: 황금손찬혁" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="닉네임 수정 (2~10자)">
+          <button class="nick-save" id="btnBoardNickSave" type="button">닉네임 저장</button>
+        </div>
+      </div>
+      <div class="board-foot" id="boardFoot">※ 라이벌(기준 기록)은 게임이 정한 NPC 기준 점수예요. 실제 다른 유저의 기록이 아닙니다. 내 최고 기록은 이 기기에 저장돼요.</div>
+    </div>
+    <div class="actions"><button class="btn secondary" data-close>닫기</button></div>
   </div>
 </div>
 
@@ -688,6 +818,8 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a, b) => a + Math.random() * (b - a);
 const fmt = n => Math.round(n).toLocaleString('ko-KR');
 const $ = id => document.getElementById(id);
+/* v1.2.0 — 피클 미니앱(오프라인) 에디션은 광고·토스 안내 없이 동작한다 */
+const OFFLINE_EDITION = !!window.__OFFLINE_EDITION__;
 
 function roundRect(ctx, x, y, w, h, r){
   const rr = Math.min(r, w / 2, h / 2);
@@ -781,6 +913,188 @@ const TossBridge = (() => {
   let insets = { top: 0, bottom: 0, left: 0, right: 0 };
   let lastScore = null;          // 마지막 리더보드 제출 결과 (검증용)
 
+  /* ── 보상형 광고 (v1.2.0) ─────────────────────────────────────────
+     앱인토스 v3 Ads.loadFullScreenAd → Ads.showFullScreenAd
+     · 보상은 userEarnedReward 이벤트에서만 지급 (dismissed 만으로 지급 금지)
+     · 1005(제한된 지면) → 해당 지면 restricted 표시 (버튼 숨김/안내)
+     · 1003(재고 부족) → 잠시 후 재시도 안내용 코드 기록
+     · 토스 밖 · 미지원 브라우저 → 기존 모의 광고(playMockAd)로 폴백 */
+  const AD_GROUP_ID = {
+    revive: 'ait.v2.live.4003a53c10ef4e6b',   // 게임종료_부활_리워드광고
+    gold:   'ait.v2.live.7c7531bc7baf4df6',   // 게임중_황금코인_리워드광고
+  };
+  const AD_TEST_ID = 'ait-ad-test-rewarded-id';
+  let adTestMode = false;
+  try{ adTestMode = /[?&]adtest=1/.test(location.search); }catch(e){}
+  const adState = {
+    supported: false,
+    restricted: { revive: false, gold: false },
+    preloaded: { revive: false, gold: false },
+    loading: { revive: false, gold: false },
+    inFlight: null,
+    lastError: null,
+    events: [],
+    mockFail: false,
+  };
+  const adUnsub = { revive: null, gold: null, show: null };
+
+  function adsApi(){
+    try{ const S = sdk(); return (S && S.Ads) ? S.Ads : null; }catch(e){ return null; }
+  }
+  function adsSupported(){
+    try{
+      const A = adsApi();
+      if (!A || typeof A.loadFullScreenAd !== 'function' || typeof A.showFullScreenAd !== 'function') return false;
+      if (typeof A.loadFullScreenAd.isSupported === 'function' && !A.loadFullScreenAd.isSupported()) return false;
+      if (typeof A.showFullScreenAd.isSupported === 'function' && !A.showFullScreenAd.isSupported()) return false;
+      return true;
+    }catch(e){ return false; }
+  }
+  function adGroupIdFor(which){
+    if (adTestMode || !inToss) return AD_TEST_ID;  // 개발·비토스 테스트는 반드시 테스트 ID
+    return AD_GROUP_ID[which] || AD_TEST_ID;
+  }
+  function adErrCode(err){
+    if (err === null || err === undefined) return 0;
+    if (typeof err === 'number') return err;
+    if (typeof err === 'string'){ const m = err.match(/\d{3,5}/); return m ? +m[0] : 0; }
+    const c = err.code ?? err.errorCode ?? err.statusCode ?? (err.error && (err.error.code ?? err.error.errorCode));
+    return Number(c) || 0;
+  }
+  function adErrText(err){ return String((err && (err.message || err.errorMessage)) || err || ''); }
+  function adEvent(type, extra){
+    try{
+      adState.events.push(Object.assign({ at: Date.now(), type }, extra || {}));
+      if (adState.events.length > 60) adState.events.shift();
+    }catch(e){}
+    try{ window.dispatchEvent(new CustomEvent('toktok:ad-event', { detail: Object.assign({ type }, extra || {}) })); }catch(e){}
+  }
+  function markAdError(which, phase, err){
+    const code = adErrCode(err);
+    adState.lastError = { which, phase, code, message: adErrText(err), at: Date.now() };
+    log('Ads.' + phase + ':' + which, code ? (code + ' ' + adErrText(err)) : err);
+    if (code === 1005){ adState.restricted[which] = true; adState.preloaded[which] = false; }
+    adEvent('error', { which, phase, code, message: adErrText(err) });
+    return code;
+  }
+  function clearAdUnsub(which){
+    if (adUnsub[which]){ try{ adUnsub[which](); }catch(e){} adUnsub[which] = null; }
+  }
+
+  /* 미리 불러오기 — loaded 이벤트가 오면 preloaded = true */
+  function preloadRewarded(which){
+    if (!adsSupported() || adState.restricted[which] || adState.preloaded[which] || adState.loading[which]) return false;
+    const A = adsApi();
+    const adGroupId = adGroupIdFor(which);
+    adState.loading[which] = true;
+    try{
+      const unsub = A.loadFullScreenAd({
+        options: { adGroupId },
+        onEvent: (ev) => {
+          if (!ev || ev.type !== 'loaded') return;
+          adState.loading[which] = false;
+          adState.preloaded[which] = true;
+          adEvent('loaded', { which, adGroupId });
+        },
+        onError: (err) => {
+          adState.loading[which] = false;
+          const code = markAdError(which, 'load', err);
+          if (code === 1003){
+            setTimeout(() => { preloadRewarded(which); }, 3000);
+          }
+        },
+      });
+      adUnsub[which] = unsub || null;
+    }catch(e){
+      adState.loading[which] = false;
+      markAdError(which, 'load', e);
+    }
+    return true;
+  }
+
+  function showNativeRewarded(which){
+    return new Promise(resolve => {
+      const A = adsApi();
+      const adGroupId = adGroupIdFor(which);
+      let settled = false, earned = false;
+      const finish = (ok, why) => {
+        if (settled) return;
+        settled = true;
+        adState.inFlight = null;
+        adState.preloaded[which] = false;
+        if (adUnsub.show){ try{ adUnsub.show(); }catch(e){} adUnsub.show = null; }
+        clearAdUnsub(which);
+        adEvent('finish', { which, ok: !!ok, why: why || '' });
+        // load → show → load 리듬으로 다음 광고 미리 불러오기
+        setTimeout(() => { if (!adState.restricted[which]) preloadRewarded(which); }, 300);
+        resolve(!!ok);
+      };
+      adState.inFlight = { which, startedAt: Date.now() };
+      try{
+        adUnsub.show = A.showFullScreenAd({
+          options: { adGroupId },
+          onEvent: (ev) => {
+            const t = ev && ev.type;
+            if (t === 'userEarnedReward'){ earned = true; adEvent('userEarnedReward', { which, data: ev.data }); }
+            else if (t === 'dismissed'){ adEvent('dismissed', { which, earned }); finish(earned, earned ? 'reward' : 'dismissed'); }
+            else if (t === 'failedToShow'){ adEvent('failedToShow', { which }); finish(false, 'failedToShow'); }
+            else if (t === 'show' || t === 'impression' || t === 'clicked' || t === 'requested') adEvent(t, { which });
+          },
+          onError: (err) => {
+            const code = markAdError(which, 'show', err);
+            finish(false, 'error-' + code);
+          },
+        });
+        setTimeout(() => { if (!settled) finish(false, 'timeout'); }, 60000);
+      }catch(e){
+        markAdError(which, 'show', e);
+        finish(false, 'throw');
+      }
+    });
+  }
+
+  function showRewarded(which){
+    which = (which === 'gold') ? 'gold' : 'revive';
+    if (OFFLINE_EDITION) return Promise.resolve(true);
+    if (!adsSupported()) return playMockAd('rewarded', 2.0).then(ok => !!ok && !adState.mockFail);
+    adState.lastError = null;
+    if (adState.restricted[which]) return Promise.resolve(false);
+    if (adState.inFlight) return Promise.resolve(false);
+    return new Promise(resolve => {
+      const begin = () => {
+        adState.preloaded[which] = false;
+        showNativeRewarded(which).then(resolve);
+      };
+      if (adState.preloaded[which]){ begin(); return; }
+      const A = adsApi();
+      const adGroupId = adGroupIdFor(which);
+      adState.loading[which] = true;
+      let started = false;
+      try{
+        adUnsub[which] = A.loadFullScreenAd({
+          options: { adGroupId },
+          onEvent: (ev) => {
+            if (!ev || ev.type !== 'loaded' || started) return;
+            started = true;
+            adState.loading[which] = false;
+            adState.preloaded[which] = true;
+            begin();
+          },
+          onError: (err) => {
+            adState.loading[which] = false;
+            markAdError(which, 'load', err);
+            resolve(false);
+          },
+        }) || null;
+        setTimeout(() => { if (!started){ adState.loading[which] = false; resolve(false); } }, 12000);
+      }catch(e){
+        adState.loading[which] = false;
+        markAdError(which, 'load', e);
+        resolve(false);
+      }
+    });
+  }
+
   function applyInsets(){
     try{
       const st = document.documentElement.style;
@@ -807,6 +1121,19 @@ const TossBridge = (() => {
     get anonKey(){ return anonKey; },
     get lastScore(){ return lastScore; },
     get insets(){ return { top: insets.top, bottom: insets.bottom, left: insets.left, right: insets.right }; },
+    /* 보상형 광고 상태 (검증·UI 갱신용) */
+    get adState(){
+      return {
+        supported: adsSupported(),
+        restricted: { revive: !!adState.restricted.revive, gold: !!adState.restricted.gold },
+        preloaded: { revive: !!adState.preloaded.revive, gold: !!adState.preloaded.gold },
+        loading: { revive: !!adState.loading.revive, gold: !!adState.loading.gold },
+        inFlight: adState.inFlight ? { which: adState.inFlight.which, startedAt: adState.inFlight.startedAt } : null,
+        lastError: adState.lastError ? Object.assign({}, adState.lastError) : null,
+        events: adState.events.slice(-25).map(e => Object.assign({}, e)),
+        mockFail: !!adState.mockFail,
+      };
+    },
 
     /* 토스 앱이면 라이트 모드 고정 (앱인토스는 다크 모드 미지원) */
     applyHostTheme(){
@@ -848,7 +1175,13 @@ const TossBridge = (() => {
           if (r && r.hash){ anonKey = r.hash; saveAnon(anonKey); }
         }
       }catch(e){ log('User.getAnonymousKey', e); }
-      return { inToss: inToss, sdk: !!sdk(), hasAnonKey: !!anonKey, insets: this.insets };
+      // ④ 보상형 광고 지원 여부 확인 + 미리 불러오기 (v1.2.0)
+      adState.supported = adsSupported();
+      if (adState.supported && !OFFLINE_EDITION){
+        preloadRewarded('revive');
+        preloadRewarded('gold');
+      }
+      return { inToss: inToss, sdk: !!sdk(), hasAnonKey: !!anonKey, insets: this.insets, ads: adState.supported };
     },
 
     /* 앱 준비 완료 알림 */
@@ -913,13 +1246,20 @@ const TossBridge = (() => {
       return false;
     },
 
-    /* 보상형 광고 — 프로토타입에서는 모의 광고.
-       실제 연동 시 loadFullScreenAd → userEarnedReward 이벤트에서만 보상 지급 */
-    async showRewardedAd({adGroupId = 'ait-ad-test-rewarded-id'} = {}){
-      return await playMockAd('rewarded', 2.0);
+    /* 보상형 광고 (v1.2.0) — which: 'revive' | 'gold'
+       실제 SDK에서는 loadFullScreenAd → showFullScreenAd, userEarnedReward 에서만 보상.
+       토스 밖·미지원 브라우저에서는 모의 광고로 폴백하고, 피클(오프라인)판은 즉시 보상. */
+    async showRewardedAd(which = 'revive'){
+      if (which && typeof which === 'object') which = which.which || which.kind || 'revive';
+      return await showRewarded(which === 'gold' ? 'gold' : 'revive');
     },
-    /* 전면 광고 — 실제 연동 시 loadFullScreenAd → showFullScreenAd */
-    async showInterstitial({adGroupId = 'ait-ad-test-interstitial-id'} = {}){
+    preloadRewarded(which = 'revive'){ return preloadRewarded(which === 'gold' ? 'gold' : 'revive'); },
+    preloadAds(){ return { revive: preloadRewarded('revive'), gold: preloadRewarded('gold') }; },
+    adSupported(){ return adsSupported(); },
+    setMockAdFail(v){ adState.mockFail = !!v; },
+    /* 전면 광고 — 콘솔에 전면 광고 그룹이 없어 로컬에서는 모의 광고 유지 */
+    async showInterstitial(){
+      if (OFFLINE_EDITION) return true;
       return await playMockAd('interstitial', 1.5);
     },
     /* 햅틱 — 실제: generateHapticFeedback({type:'success'|'tickWeak'|'error'}) */
@@ -1344,6 +1684,7 @@ let dangerT = 0, dangerOn = false, DANGER_Y = 100;
 let shake = 0, shakeDecay = 0;
 let hintHidden = false, hintTimer = null;
 let reviveUsed = false, shakeUsed = false;
+let adBusy = false;              // 보상형 광고 요청 중복 클릭 방지 (v1.2.0)
 
 /* v1.1.1 상태 */
 let difficultyIdx = 1;
@@ -1355,6 +1696,14 @@ let timerRunning = false, dropTimeLeft = 0, dropTimeMax = 0, lastTickSlot = -1;
 let flashRed = 0, explosionFlash = 0, bombExplosions = 0, stageCelebrated = 1;
 let stageBannerTimer = null;
 let shopTab = 'all';
+/* v1.2.0 — 닉네임 · 순위판(난이도별 최고/최근) */
+let nickname = '';
+let lbData = {
+  easy: {best:0, last:0, at:0}, mid: {best:0, last:0, at:0},
+  hard: {best:0, last:0, at:0}, buldak: {best:0, last:0, at:0},
+};
+let boardTab = 'all';
+let nickSaveTimer = null;
 
 let DANGER_LIMIT = 3.0;
 const BEST_KEY = 'toktok_money_merge_best_v1';
@@ -1365,6 +1714,9 @@ const MODE_KEY = 'toktok_money_merge_mode_v2';
 const POINTS_KEY = 'toktok_money_merge_points_v2';
 const OWNED_KEY = 'toktok_money_merge_owned_v2';
 const EQUIP_KEY = 'toktok_money_merge_equipped_v2';
+const NICK_KEY = 'toktok_money_merge_nick_v1';
+const LB_KEY = 'toktok_money_merge_lb_v1';
+const DEFAULT_NICK = '익명 졸부';
 
 /* ① 난이도 4단계 — 제한시간·폭탄·원치 않는 동전·스테이지 요구점수·물리·점수 배율 */
 const DIFFICULTIES = [
@@ -1533,49 +1885,138 @@ const BOMB = {v:0, label:'BOOM', ink:'#FFF2D6', base:'#31303B', light:'#706E80',
 const radiusFor = tier => (tier === -1 ? W * RFRAC[0] * 0.95 : (tier === -2 ? W * 0.088 : W * RFRAC[tier]));
 const tierInfo = tier => (tier === -1 ? WILD : (tier === -2 ? BOMB : TIERS[tier]));
 
-/* ---------- 저장값 ---------- */
-function loadSaved(){
+/* ---------- 저장값 (v1.2.0 — 키별 try/catch + JSON 손상 방어 + 즉시 저장) ---------- */
+function lsGet(key){
+  try{ return localStorage.getItem(key); }catch(e){ return null; }
+}
+function lsSet(key, val){
+  try{ localStorage.setItem(key, val); return true; }catch(e){ return false; }
+}
+function lsJson(key, fallback){
   try{
-    const b = parseInt(localStorage.getItem(BEST_KEY) || '0', 10);
-    if (!isNaN(b)) best = b;
-    const s = localStorage.getItem(SOUND_KEY);
-    if (s === 'off') Sound.setEnabled(false);
-    const ck = localStorage.getItem(CHAR_KEY) || localStorage.getItem(SKIN_KEY);
+    const raw = localStorage.getItem(key);
+    if (raw === null || raw === '') return fallback;
+    const v = JSON.parse(raw);
+    return v;
+  }catch(e){ return fallback; }
+}
+
+/* 닉네임 정리 — 2~10자, 공백 정리, 금지 특수문자 제거 (표시는 항상 textContent) */
+function sanitizeNick(raw){
+  let s = String(raw === null || raw === undefined ? '' : raw);
+  try{ s = s.normalize('NFC'); }catch(e){}
+  s = s.replace(/[\u0000-\u001F\u007F<>"'`&;\/\\{}[\]|^~*#@$%!?=+]/g, ' ');
+  s = s.replace(/\s+/g, ' ').trim();
+  const chars = Array.from(s);
+  if (chars.length > 10) s = chars.slice(0, 10).join('').trim();
+  return s;
+}
+const displayNick = () => nickname || DEFAULT_NICK;
+function updateNickUI(){
+  const n = displayNick();
+  const hud = $('hudNickText'); if (hud) hud.textContent = n;
+  const bm = $('boardMeNick'); if (bm) bm.textContent = '🏷️ ' + n;
+  const on = $('overNick'); if (on) on.textContent = '🏷️ ' + n;
+  const ni = $('nickInput'); if (ni && document.activeElement !== ni) ni.value = nickname;
+  const bi = $('boardNickInput'); if (bi && document.activeElement !== bi) bi.value = nickname;
+  const hint = $('nickHint');
+  if (hint) hint.textContent = nickname
+    ? ('‘' + nickname + '’ 이름으로 순위판에 표시돼요.')
+    : '비워 두면 ‘익명 졸부’로 표시돼요.';
+}
+/* handleNickInput — 저장 버튼/변경 시 즉시 localStorage 저장 */
+function handleNickInput(raw, {fromButton = false} = {}){
+  const clean = sanitizeNick(raw);
+  if (clean.length === 1 && !fromButton) return null;
+  if (clean.length === 1 && fromButton){
+    Sound.tap();
+    showToast('닉네임은 2~10자로 입력해 주세요');
+    return null;
+  }
+  nickname = clean;
+  lsSet(NICK_KEY, nickname);
+  updateNickUI();
+  if (fromButton){
+    Sound.tap();
+    showToast(nickname ? ('🏷️ 닉네임 저장 완료: ' + nickname) : '🏷️ 닉네임을 비워 ‘익명 졸부’로 표시해요');
+  }
+  return nickname;
+}
+
+function loadSaved(){
+  /* ① 최고 기록 */
+  try{
+    const b = parseInt(lsGet(BEST_KEY) || '0', 10);
+    best = (!isNaN(b) && b > 0) ? Math.round(b) : 0;
+  }catch(e){ best = 0; }
+  /* ② 사운드 */
+  try{ if (lsGet(SOUND_KEY) === 'off') Sound.setEnabled(false); }catch(e){}
+  /* ③ 캐릭터 */
+  try{
+    const ck = lsGet(CHAR_KEY) || lsGet(SKIN_KEY);
     const ci = CHARS.findIndex(x => x.id === ck);
     if (ci >= 0) charIdx = ci;
-    const mk = localStorage.getItem(MODE_KEY);
+  }catch(e){}
+  /* ④ 난이도 */
+  try{
+    const mk = lsGet(MODE_KEY);
     const mi = DIFFICULTIES.findIndex(x => x.id === mk);
     if (mi >= 0) difficultyIdx = mi;
-    const p = parseInt(localStorage.getItem(POINTS_KEY) || '0', 10);
-    if (!isNaN(p) && p > 0) walletPoints = p;
-    const ow = JSON.parse(localStorage.getItem(OWNED_KEY) || '[]');
-    if (Array.isArray(ow)) ownedItems = new Set(ow.filter(id => itemById(id)));
-    const eq = JSON.parse(localStorage.getItem(EQUIP_KEY) || '{}');
+  }catch(e){}
+  /* ⑤ 포인트 */
+  try{
+    const p = parseInt(lsGet(POINTS_KEY) || '0', 10);
+    walletPoints = (!isNaN(p) && p > 0) ? Math.round(p) : 0;
+  }catch(e){ walletPoints = 0; }
+  /* ⑥ 보유 아이템 — JSON 손상 시 빈 목록으로 복구 */
+  try{
+    const ow = JSON.parse(lsGet(OWNED_KEY) || '[]');
+    if (Array.isArray(ow)) ownedItems = new Set(ow.filter(id => typeof id === 'string' && itemById(id)));
+    else { ownedItems = new Set(); lsSet(OWNED_KEY, '[]'); }
+  }catch(e){ ownedItems = new Set(); lsSet(OWNED_KEY, '[]'); }
+  /* ⑦ 장착 아이템 — 보유한 것 + 슬롯이 맞는 것만 복원, 나머지는 null */
+  try{
+    const eq = JSON.parse(lsGet(EQUIP_KEY) || '{}');
+    const next = {clothes: null, shoes: null, accessory: null};
     if (eq && typeof eq === 'object'){
-      for (const slot of Object.keys(equipped)){
+      for (const slot of Object.keys(next)){
         const it = itemById(eq[slot]);
-        if (it && it.slot === slot && ownedItems.has(it.id)) equipped[slot] = it.id;
+        if (it && it.slot === slot && ownedItems.has(it.id)) next[slot] = it.id;
       }
     }
-  }catch(e){}
+    equipped = next;
+  }catch(e){ equipped = {clothes: null, shoes: null, accessory: null}; lsSet(EQUIP_KEY, JSON.stringify(equipped)); }
+  /* ⑧ 닉네임 */
+  try{ nickname = sanitizeNick(lsGet(NICK_KEY) || ''); }catch(e){ nickname = ''; }
+  /* ⑨ 순위판(난이도별 최고·최근 기록) — JSON 손상 방어 */
+  try{
+    const lb = JSON.parse(lsGet(LB_KEY) || '{}');
+    for (const d of DIFFICULTIES){
+      const r = (lb && typeof lb === 'object') ? lb[d.id] : null;
+      lbData[d.id] = {
+        best: Math.max(0, Math.round(Number(r && r.best) || 0)),
+        last: Math.max(0, Math.round(Number(r && r.last) || 0)),
+        at: Number(r && r.at) || 0,
+      };
+    }
+  }catch(e){
+    for (const d of DIFFICULTIES) lbData[d.id] = {best:0, last:0, at:0};
+    lsSet(LB_KEY, '{}');
+  }
   $('btnSound').textContent = Sound.enabled ? '🔊' : '🔇';
   $('btnSound').classList.toggle('off', !Sound.enabled);
   $('best').textContent = fmt(best) + '원';
+  updateNickUI();
 }
-function saveBest(){
-  try{ localStorage.setItem(BEST_KEY, String(Math.round(best))); }catch(e){}
-}
-function saveCharacter(id){
-  try{ localStorage.setItem(CHAR_KEY, id); localStorage.setItem(SKIN_KEY, id); }catch(e){}
-}
+function saveBest(){ lsSet(BEST_KEY, String(Math.round(best))); }
+function saveCharacter(id){ lsSet(CHAR_KEY, id); lsSet(SKIN_KEY, id); }
 function saveEconomy(){
-  try{
-    localStorage.setItem(POINTS_KEY, String(Math.round(walletPoints)));
-    localStorage.setItem(OWNED_KEY, JSON.stringify([...ownedItems]));
-    localStorage.setItem(EQUIP_KEY, JSON.stringify(equipped));
-  }catch(e){}
+  lsSet(POINTS_KEY, String(Math.round(walletPoints)));
+  lsSet(OWNED_KEY, JSON.stringify([...ownedItems]));
+  lsSet(EQUIP_KEY, JSON.stringify(equipped));
 }
-function saveDifficulty(id){ try{ localStorage.setItem(MODE_KEY, id); }catch(e){} }
+function saveDifficulty(id){ lsSet(MODE_KEY, id); }
+function saveLb(){ try{ lsSet(LB_KEY, JSON.stringify(lbData)); }catch(e){} }
 
 /* =====================================================================
    5. 물리 (자체 2D 원형 강체 — 서브스텝 + 임펄스 + 위치 보정)
@@ -4119,6 +4560,150 @@ function playMockAd(kind, secs){
 /* =====================================================================
    12. 게임 흐름
    ===================================================================== */
+/* ---------- v1.2.0 인게임 순위판 (라이벌 = NPC 기준 기록) ---------- */
+const RIVALS = [
+  {name:'주머니털이꾼', emoji:'🪙', score: 12000},
+  {name:'알뜰살뜰영희', emoji:'🐷', score: 28000},
+  {name:'동전왕민수',   emoji:'👑', score: 55000},
+  {name:'머지고수지훈', emoji:'🧠', score: 90000},
+  {name:'황금손서연',   emoji:'✨', score: 140000},
+  {name:'졸부꿈나무',   emoji:'🌱', score: 210000},
+  {name:'펜트하우스지망생', emoji:'🏙️', score: 320000},
+  {name:'거부할배',     emoji:'🧓', score: 480000},
+  {name:'다이아부자',   emoji:'💎', score: 700000},
+  {name:'전설의졸부',   emoji:'🏆', score: 1000000},
+];
+const BOARD_TABS = [
+  {id:'all',    label:'전체',   icon:'🏆', mul:1.0},
+  {id:'easy',   label:'쉬움',   icon:'🌱', mul:DIFFICULTIES[0].thresholdMul},
+  {id:'mid',    label:'중간',   icon:'🔥', mul:DIFFICULTIES[1].thresholdMul},
+  {id:'hard',   label:'어려움', icon:'⚡', mul:DIFFICULTIES[2].thresholdMul},
+  {id:'buldak', label:'불닭',   icon:'🌶️', mul:DIFFICULTIES[3].thresholdMul},
+];
+function myScoreForBoard(tab){
+  if (tab === 'all'){
+    let m = 0;
+    for (const d of DIFFICULTIES) m = Math.max(m, lbData[d.id].best || 0);
+    return { best: Math.max(m, Math.round(best)), last: lbData[currentDiff().id].last || 0 };
+  }
+  const r = lbData[tab] || {best:0, last:0};
+  return { best: Math.round(r.best) || 0, last: Math.round(r.last) || 0 };
+}
+function boardEntries(tab){
+  const def = BOARD_TABS.find(t => t.id === tab) || BOARD_TABS[0];
+  const my = myScoreForBoard(def.id);
+  const rows = RIVALS.map(r => ({name:r.name, emoji:r.emoji, score: Math.round(r.score * def.mul), me:false, rival:true}));
+  rows.push({name: displayNick(), emoji:'🙋', score: my.best, me:true, rival:false});
+  rows.sort((a, b) => (b.score - a.score) || (a.me ? -1 : (b.me ? 1 : 0)));
+  const myIdx = rows.findIndex(r => r.me);
+  const above = myIdx > 0 ? rows[myIdx - 1] : null;
+  return { rows, myRank: myIdx + 1, my, above, def };
+}
+function rankBadgeForCurrent(){
+  const b = boardEntries(currentDiff().id);
+  return {
+    rank: b.myRank, total: b.rows.length,
+    next: b.above ? Math.max(0, b.above.score - b.my.best) : 0,
+    nextName: b.above ? b.above.name : '',
+  };
+}
+function buildBoardTabs(){
+  const wrap = $('boardTabs'); if (!wrap) return;
+  wrap.innerHTML = '';
+  BOARD_TABS.forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'board-tab'; b.dataset.board = t.id;
+    b.setAttribute('aria-pressed', boardTab === t.id ? 'true' : 'false');
+    b.textContent = t.icon + ' ' + t.label;
+    b.addEventListener('click', () => { Sound.tap(); boardTab = t.id; buildBoardTabs(); renderBoard(); });
+    wrap.appendChild(b);
+  });
+}
+function renderBoard(){
+  const list = $('boardList'); if (!list) return;
+  const { rows, myRank, my, above, def } = boardEntries(boardTab);
+  list.innerHTML = '';
+  rows.forEach((r, i) => {
+    const row = document.createElement('div');
+    row.className = 'board-row' + (r.me ? ' me' : '') + (i === 0 ? ' top1' : '');
+    row.dataset.rank = String(i + 1);
+    if (r.me) row.dataset.me = '1';
+    const rk = document.createElement('div'); rk.className = 'rk';
+    rk.textContent = i === 0 ? '👑' : ((i + 1) + '위');
+    row.appendChild(rk);
+    const who = document.createElement('div'); who.className = 'who';
+    const em = document.createElement('span'); em.className = 'em'; em.textContent = r.me ? '🙋' : r.emoji; who.appendChild(em);
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.name; who.appendChild(nm);
+    const badge = document.createElement('span');
+    if (r.me){ badge.className = 'badge me'; badge.textContent = '나'; }
+    else { badge.className = 'badge rival'; badge.textContent = '라이벌 · 기준 기록'; }
+    who.appendChild(badge);
+    row.appendChild(who);
+    const sc = document.createElement('div'); sc.className = 'sc'; sc.textContent = fmt(r.score) + '원';
+    row.appendChild(sc);
+    list.appendChild(row);
+  });
+  const next = $('boardNext');
+  if (next){
+    if (myRank === 1){
+      next.style.display = '';
+      next.textContent = '🏆 1위! ' + def.label + ' 순위판의 왕이에요!';
+    } else if (above){
+      next.style.display = '';
+      next.textContent = myRank + '위 · 다음 ' + above.name + '까지 ' + fmt(Math.max(0, above.score - my.best)) + '원 남았어요!';
+    } else next.style.display = 'none';
+  }
+  const rec = $('boardMyRec');
+  if (rec) rec.textContent = '내 최고 기록 ' + fmt(my.best) + '원 · 최근 기록 ' + fmt(my.last) + '원';
+  const me = $('boardMeNick'); if (me) me.textContent = '🏷️ ' + displayNick();
+  const bi = $('boardNickInput'); if (bi && document.activeElement !== bi) bi.value = nickname;
+  const note = $('boardFoot');
+  if (note) note.textContent = '※ 라이벌(기준 기록)은 게임이 정한 NPC 기준 점수예요. 실제 다른 유저의 기록이 아니며, 내 최고·최근 기록은 이 기기에 저장돼요.';
+  const tossNote = $('tossRankNote');
+  if (tossNote) tossNote.textContent = TossBridge.isInToss
+    ? '토스 앱에서 전국 유저 순위를 확인하고 점수를 제출해요.'
+    : '토스 앱에서 열면 전체 유저 공식 순위를 볼 수 있어요.';
+  const sub = $('boardSub');
+  if (sub) sub.textContent = OFFLINE_EDITION
+    ? '인게임 라이벌(기준 기록)과 겨뤄 순위를 올려 보세요!'
+    : '토스 공식 전체 순위와 인게임 라이벌 기준 기록을 함께 볼 수 있어요.';
+}
+function openBoard(tab){
+  if (tab && BOARD_TABS.some(t => t.id === tab)) boardTab = tab;
+  buildBoardTabs();
+  renderBoard();
+  openSheet('boardSheet');
+}
+
+/* ---------- 보상형 광고 버튼 상태 (v1.2.0) ---------- */
+function adFailMessage(fallback){
+  const e = TossBridge.adState.lastError;
+  const code = e && e.code;
+  if (code === 1003) return '광고 재고가 부족해요. 잠시 후 다시 시도해 주세요';
+  if (code === 1005) return '지금은 광고를 볼 수 없어요';
+  if (code) return '광고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요';
+  return fallback;
+}
+function updateReviveButton(){
+  const b = $('btnRevive'); if (!b) return;
+  const st = TossBridge.adState;
+  const restricted = !OFFLINE_EDITION && st.supported && st.restricted.revive;
+  b.style.display = restricted ? 'none' : '';
+  b.disabled = !!(reviveUsed || adBusy);
+  if (OFFLINE_EDITION) b.textContent = reviveUsed ? '부활 사용 완료' : '💖 부활하기';
+  else if (reviveUsed) b.textContent = '부활 사용 완료';
+  else if (adBusy) b.textContent = '📺 광고 준비 중…';
+  else b.textContent = '📺 광고 보고 부활하기';
+  const g = $('btnGold');
+  if (g){
+    const gRestricted = !OFFLINE_EDITION && st.supported && st.restricted.gold;
+    const tag = g.querySelector('.ad-tag');
+    if (tag) tag.style.display = (OFFLINE_EDITION || gRestricted) ? 'none' : '';
+    g.disabled = gRestricted;
+    g.title = gRestricted ? '지금은 광고를 볼 수 없어요' : '';
+  }
+}
+
 function resetRunState(){
   balls = []; particles = []; floaters = []; rings = [];
   score = 0; bestTierThisRun = -1; mergeCount = 0; comboCount = 0; maxCombo = 0; lastMergeAt = -9999;
@@ -4136,8 +4721,7 @@ function resetRunState(){
   updateItemUI();
   updatePointsUI();
   updateCharEquipUI();
-  $('btnRevive').disabled = false;
-  $('btnRevive').textContent = '📺 광고 보고 부활하기';
+  updateReviveButton();
   $('hint').innerHTML = skin().name + '가 동전을 떨어뜨려요!<br>같은 금액끼리 합쳐보세요';
   $('hint').classList.remove('hide');
   hintHidden = false;
@@ -4148,10 +4732,11 @@ function resetRunState(){
 function showStartScreen(){
   state = 'ready';
   resetRunState();
-  ['overSheet', 'modeSheet', 'shopSheet', 'helpSheet', 'exitSheet', 'adSheet'].forEach(id => closeSheet(id));
+  ['overSheet', 'boardSheet', 'modeSheet', 'shopSheet', 'helpSheet', 'exitSheet', 'adSheet'].forEach(id => closeSheet(id));
   buildModeUI();
   buildCharacterUI();
   selectDifficulty(difficultyIdx, {save: false});
+  updateNickUI();
   openSheet('startSheet');
   render();
 }
@@ -4160,10 +4745,11 @@ function newGame({interstitial = false} = {}) {
   const start = () => {
     state = 'playing';
     resetRunState();
-    ['startSheet', 'overSheet', 'modeSheet', 'shopSheet', 'helpSheet', 'exitSheet'].forEach(id => closeSheet(id));
+    ['startSheet', 'overSheet', 'boardSheet', 'modeSheet', 'shopSheet', 'helpSheet', 'exitSheet'].forEach(id => closeSheet(id));
     clearTimeout(stageBannerTimer);
     $('stageBanner').classList.remove('show');
     Sound.unlock();
+    if (!OFFLINE_EDITION) TossBridge.preloadRewarded('gold');
     render();
   };
   if (interstitial && state === 'over'){
@@ -4179,12 +4765,21 @@ function gameOver(){
   timerRunning = false; dropTimeLeft = 0;
   dangerT = DANGER_LIMIT;
   dangerOn = false;
-  const isNew = score > best;
+  const rounded = Math.max(0, Math.round(score));
+  /* 난이도별 순위판 기록(최고·최근) — 즉시 localStorage 저장 */
+  const mode = currentDiff().id;
+  const rec = lbData[mode] || (lbData[mode] = {best:0, last:0, at:0});
+  const isNewMode = rounded > rec.best;
+  rec.last = rounded;
+  if (isNewMode) rec.best = rounded;
+  rec.at = Date.now();
+  saveLb();
+  const isNew = rounded > best;
   if (isNew) Sound.newRecord(); else Sound.gameOver();
   TossBridge.haptic('error');
-  if (isNew){ best = Math.round(score); saveBest(); }
-  // 최고 기록 갱신 시 토스게임센터 리더보드에 제출 (토스 앱 밖·리더보드 미설정이면 조용히 무시)
-  if (isNew) TossBridge.submitScore(best);
+  if (isNew){ best = rounded; saveBest(); }
+  /* 게임 종료 시점마다 토스게임센터 리더보드에 자동 제출 (토스 앱 밖이면 조용히 무시) */
+  if (rounded > 0) TossBridge.submitScore(Math.max(rounded, Math.round(best)));
   $('overAmount').textContent = fmt(score) + '원';
   $('overCaps').textContent = '이번 판 번 금액 · +' + fmt(runPoints) + 'P · STAGE ' + runStage;
   $('overBest').textContent = '최고 기록 ' + fmt(best) + '원';
@@ -4192,18 +4787,47 @@ function gameOver(){
   $('overMerges').textContent = mergeCount + '회';
   $('overTier').textContent = bestTierThisRun >= 0 ? MONEY_NAME[bestTierThisRun] : '-';
   $('overCombo').textContent = 'x' + Math.max(1, maxCombo);
-  $('btnRevive').disabled = reviveUsed;
-  $('btnRevive').textContent = reviveUsed ? '부활 사용 완료' : '📺 광고 보고 부활하기';
+  updateNickUI();
+  /* 게임 종료 순위 배지: 내 순위 + 다음 순위까지 남은 점수 */
+  const rankEl = $('overRank');
+  if (rankEl){
+    const rb = rankBadgeForCurrent();
+    if (rounded > 0){
+      rankEl.style.display = '';
+      rankEl.classList.toggle('top', rb.rank === 1);
+      rankEl.textContent = rb.rank === 1
+        ? ('🏆 ' + currentDiff().name + ' 1위! 졸부 등극!')
+        : ('🏆 ' + currentDiff().name + ' ' + rb.rank + '위 · 다음 ' + rb.nextName + '까지 ' + fmt(rb.next) + '원');
+    } else rankEl.style.display = 'none';
+  }
+  updateReviveButton();
   $('best').textContent = fmt(best) + '원';
+  if (!OFFLINE_EDITION) TossBridge.preloadRewarded('revive');
   setTimeout(() => openSheet('overSheet'), 420);
 }
 
 function revive(){
-  if (state !== 'over' || reviveUsed) return;
-  reviveUsed = true;
+  if (state !== 'over' || reviveUsed || adBusy) return;
+  const st = TossBridge.adState;
+  if (!OFFLINE_EDITION && st.supported && st.restricted.revive){
+    showToast('지금은 광고를 볼 수 없어요');
+    return;
+  }
+  adBusy = true;
+  updateReviveButton();
   closeSheet('overSheet');
-  TossBridge.showRewardedAd().then(ok => {
-    if (!ok){ showToast('광고를 끝까지 봐야 부활할 수 있어요'); openSheet('overSheet'); return; }
+  const adPromise = OFFLINE_EDITION ? Promise.resolve(true) : TossBridge.showRewardedAd('revive');
+  adPromise.then(ok => {
+    adBusy = false;
+    if (!ok){
+      // 버그 수정 ①: 광고 실패 시 reviveUsed 를 세우지 않아 부활 버튼이 잠기지 않는다
+      updateReviveButton();
+      showToast(adFailMessage('광고를 끝까지 봐야 부활할 수 있어요'));
+      openSheet('overSheet');
+      return;
+    }
+    reviveUsed = true;
+    updateReviveButton();
     // 위쪽 30% 제거 + 위험선 위 정리
     balls.sort((a, b) => a.y - b.y);
     const cut = Math.ceil(balls.length * 0.3);
@@ -4227,10 +4851,22 @@ function revive(){
 
 /* ---------- 아이템 ---------- */
 function useGoldCoin(){
-  if (state !== 'playing') return;
+  if (state !== 'playing' || adBusy) return;
   if (wildNext){ showToast('이미 황금 코인이 준비돼 있어요'); return; }
-  TossBridge.showRewardedAd().then(ok => {
-    if (!ok) return;
+  const st = TossBridge.adState;
+  if (!OFFLINE_EDITION && st.supported && st.restricted.gold){
+    showToast('지금은 광고를 볼 수 없어요');
+    return;
+  }
+  adBusy = true;   // 버그 수정 ②: 광고 요청 중 중복 클릭 방지
+  const adPromise = OFFLINE_EDITION ? Promise.resolve(true) : TossBridge.showRewardedAd('gold');
+  adPromise.then(ok => {
+    adBusy = false;
+    if (!ok){
+      updateReviveButton();
+      showToast(adFailMessage('광고를 끝까지 봐야 황금 코인을 받을 수 있어요'));
+      return;
+    }
     wildNext = true;
     updateNextUI();
     Sound.reward();
@@ -4327,7 +4963,7 @@ $('btnAgain').addEventListener('click', () => {
   closeSheet('overSheet');
   showStartScreen();
 });
-$('btnRank').addEventListener('click', () => { Sound.tap(); TossBridge.openLeaderboard(); });
+$('btnRank').addEventListener('click', () => { Sound.tap(); openBoard(currentDiff().id); });
 $('btnGiveUp').addEventListener('click', () => {
   Sound.tap();
   closeSheet('overSheet');
@@ -4338,10 +4974,49 @@ $('btnGiveUp').addEventListener('click', () => {
 /* v1.1.1 새 버튼 — 시작 화면 · 난이도 · 상점 */
 $('btnStart').addEventListener('click', () => {
   Sound.unlock(); Sound.tap();
+  if (!nickname) showToast('🏷️ 닉네임을 비우면 ‘익명 졸부’로 표시돼요 — 시작 화면에서 정할 수 있어요');
   newGame();
 });
 $('startShopBtn').addEventListener('click', () => { Sound.unlock(); openShop(); });
 $('btnShop').addEventListener('click', () => { Sound.unlock(); openShop(); });
+
+/* v1.2.0 — 닉네임 · 순위판 버튼 */
+function bindNickInput(inputId, btnId){
+  const el = $(inputId); if (!el) return;
+  el.addEventListener('input', () => {
+    const clean = sanitizeNick(el.value);
+    if (el.value !== clean) el.value = clean;
+    // 2~10자 또는 빈 값이면 입력 중에도 즉시 저장 (짧은 디바운스)
+    if (clean.length === 0 || clean.length >= 2){
+      clearTimeout(nickSaveTimer);
+      nickSaveTimer = setTimeout(() => {
+        nickname = sanitizeNick(el.value);
+        lsSet(NICK_KEY, nickname);
+        updateNickUI();
+      }, 180);
+    }
+  });
+  el.addEventListener('change', () => {
+    const clean = sanitizeNick(el.value);
+    el.value = clean;
+    if (clean.length === 0 || clean.length >= 2) handleNickInput(clean);
+  });
+  el.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter'){ ev.preventDefault(); handleNickInput(el.value, {fromButton:true}); el.blur(); }
+  });
+  const btn = $(btnId);
+  if (btn) btn.addEventListener('click', () => { handleNickInput(el.value, {fromButton:true}); });
+}
+bindNickInput('nickInput', 'btnNickSave');
+bindNickInput('boardNickInput', 'btnBoardNickSave');
+$('btnBoard').addEventListener('click', () => { Sound.tap(); openBoard(); });
+$('startBoardBtn').addEventListener('click', () => { Sound.tap(); openBoard(); });
+$('hudNick').addEventListener('click', () => { Sound.tap(); openBoard(); });
+$('btnTossBoard').addEventListener('click', () => { Sound.tap(); TossBridge.openLeaderboard(); });
+window.addEventListener('toktok:ad-event', (e) => {
+  const d = (e && e.detail) || {};
+  if (d.type === 'error' || d.type === 'finish' || d.type === 'loaded') updateReviveButton();
+});
 $('modeBadge').addEventListener('click', () => {
   Sound.unlock(); Sound.tap();
   buildModeUI();
@@ -4392,11 +5067,16 @@ function frame(now){
    15. 부팅
    ===================================================================== */
 function boot(){
+  document.documentElement.classList.toggle('offline', OFFLINE_EDITION);
   loadSaved();
   buildModeUI();
   buildCharacterUI();
+  buildBoardTabs();
+  renderBoard();
   selectDifficulty(difficultyIdx, {save: false});
   applyCharacter(charIdx, {save: false, quiet: true});
+  updateReviveButton();
+  updateNickUI();
   // 첫 터치에서 오디오 잠금 해제 (아이폰 웹뷰 대응)
   window.addEventListener('pointerdown', () => Sound.unlock(), {passive: true});
   // 오디오를 만들 수 없는 환경(아이폰 일부 웹뷰)이면 사운드 버튼을 잠근다
@@ -4449,6 +5129,19 @@ window.__MM = {
   get owned(){ return [...ownedItems]; },
   get itemCatalog(){ return ITEMS.map(it => ({id:it.id, name:it.name, slot:it.slot, price:it.price})); },
   get equipped(){ return Object.assign({}, equipped); },
+  /* v1.2.0 — 닉네임·순위판·광고 상태·저장값 (Playwright 검증용) */
+  get nickname(){ return nickname; },
+  get displayNickname(){ return displayNick(); },
+  get reviveUsed(){ return reviveUsed; },
+  get adBusy(){ return adBusy; },
+  get boardTab(){ return boardTab; },
+  get leaderboard(){ return JSON.parse(JSON.stringify(lbData)); },
+  get offlineEdition(){ return OFFLINE_EDITION; },
+  get storage(){ return { points: lsGet(POINTS_KEY), owned: lsGet(OWNED_KEY), equipped: lsGet(EQUIP_KEY), nickname: lsGet(NICK_KEY), char: lsGet(CHAR_KEY), mode: lsGet(MODE_KEY), best: lsGet(BEST_KEY), lb: lsGet(LB_KEY) }; },
+  get adState(){ return TossBridge.adState; },
+  setNickname(v){ return handleNickInput(v, {fromButton: true}); },
+  setMockAdFail(v){ TossBridge.setMockAdFail(v); return TossBridge.adState.mockFail; },
+  updateNickUI, updateReviveButton, handleNickInput, openBoard, renderBoard, buildBoardTabs, boardEntries, useGoldCoin,
   get bombs(){ return bombExplosions; },
   get next(){ return {tier:nextTier, nextBomb, curTier, curBomb, wild:wildNext}; },
   get balls(){ return balls.map(b => ({x: Math.round(b.x), y: Math.round(b.y), r: Math.round(b.r), tier: b.tier, bomb: !!b.bomb, fuse: +(b.fuse || 0).toFixed(2)})); },
