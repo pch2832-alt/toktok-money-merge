@@ -1,8 +1,8 @@
 {
   "name": "toktok-money-merge",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
-  "description": "톡톡머니머지 — 4단계 난이도·Stage 1~10·캐릭터 3종·코스튬 30종·제한시간·폭탄공 머지 퍼즐 (앱인토스 미니앱)",
+  "description": "톡톡머니머지 v1.1.1 — 4단계 난이도·Stage 1~10(3만~110만원)·캐릭터 3종·코스튬 30종·제한시간·폭탄공 머지 퍼즐 (앱인토스 미니앱)",
   "scripts": {
     "dev": "vite",
     "build": "vite build && ait build && cp *.ait dist/toktok-money-merge.ait"

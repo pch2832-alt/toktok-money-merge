@@ -368,7 +368,7 @@ footer{flex:none;display:grid;grid-template-columns:1.12fr 1fr 1fr 1fr;gap:6px;p
 #toast.show{opacity:1;transform:translate(-50%,0%);}
 
 /* ============================================================
-   v1.1.0 — 난이도 · 스테이지 · 캐릭터 · 코스튬 상점 · 타이머
+   v1.1.1 — 난이도 · 스테이지 · 캐릭터 · 코스튬 상점 · 타이머
    ============================================================ */
 .hud-badges{display:flex;align-items:center;gap:6px;min-width:0;}
 .mode-badge,.stage-badge,.points-badge{
@@ -548,7 +548,7 @@ html[data-mode="buldak"] #stageBanner{background:linear-gradient(180deg,#FFF3C4,
   <div class="panel">
     <div class="grabber"></div>
     <div class="start-hero">
-      <div class="signature"><span class="sig-title">톡톡! 머니 머지</span><span class="sig-badge">v1.1.0</span></div>
+      <div class="signature"><span class="sig-title">톡톡! 머니 머지</span><span class="sig-badge">v1.1.1</span></div>
       <p class="lead">난이도를 고르고, 남자 사람 · 여자 사람 · 외계인과 함께<br>빈민촌에서 초호화 펜트하우스까지 부자가 되어 보세요!</p>
     </div>
     <div class="body">
@@ -605,7 +605,7 @@ html[data-mode="buldak"] #stageBanner{background:linear-gradient(180deg,#FFF3C4,
       <div class="sect-title">💰 돈이 커지는 순서</div>
       <div class="evo" id="evoList"></div>
       <div style="height:18px"></div>
-      <div class="sect-title">🎮 조작법 · v1.1.0 새 규칙</div>
+      <div class="sect-title">🎮 조작법 · v1.1.1 새 규칙</div>
       <div class="howto">
         <div class="rule"><span class="no">1</span><div>화면을 <b>좌우로 움직여</b> 위치를 잡고, <b>손을 떼면</b> 동전이 떨어져요.</div></div>
         <div class="rule"><span class="no">2</span><div>같은 금액끼리 합치면 <b>점점 큰 지폐</b>가 되고, 마지막엔 <b>골드바 → 다이아</b>까지 만들어요.</div></div>
@@ -1255,7 +1255,7 @@ const Sound = (() => {
       tone({freq: 1490, dur: .07, type: 'sine', gain: .055, when: .075, slide: .9});
     },
     tap(){ mark('tap'); tone({freq: 880, dur: .05, type: 'sine', gain: .12, slide: 1.08}); },
-    /* v1.1.0 — 제한시간 틱 · 스테이지 승급 · 폭탄 · 구매 */
+    /* v1.1.1 — 제한시간 틱 · 스테이지 승급 · 폭탄 · 구매 */
     tick(urgent){
       mark('tick'); if (!enabled) return;
       tone({freq: urgent ? 940 : 720, dur: .055, type: 'square', gain: urgent ? .16 : .09, slide: .9});
@@ -1345,7 +1345,7 @@ let shake = 0, shakeDecay = 0;
 let hintHidden = false, hintTimer = null;
 let reviveUsed = false, shakeUsed = false;
 
-/* v1.1.0 상태 */
+/* v1.1.1 상태 */
 let difficultyIdx = 1;
 let runStage = 1;
 let walletPoints = 0, runPoints = 0;
@@ -1438,7 +1438,7 @@ const itemById = id => ITEMS.find(it => it.id === id) || null;
 const SLOT_LABEL = {clothes:'옷', shoes:'신발', accessory:'장신구'};
 
 /* ② 스테이지 1~10 — 누적 점수로 승급, 5개 배경 테마 */
-const STAGE_THRESHOLDS = [0, 250, 750, 1700, 3500, 6500, 11500, 19500, 32000, 52000];
+const STAGE_THRESHOLDS = [0, 30000, 70000, 120000, 190000, 290000, 420000, 590000, 810000, 1100000];
 const STAGE_THEMES = [
   {id:'slum',      name:'빈민촌',   sub:'낡은 골목 · 판자집과 전봇대'},
   {id:'oldtown',   name:'구도심',   sub:'빨간 벽돌 빌라촌과 작은 상가'},
@@ -1757,7 +1757,7 @@ function ring(x, y, r0, r1, color){
   rings.push({x, y, r0, r1, color, life: 0.42, max: 0.42});
 }
 
-/* ---------- v1.1.0 점수·포인트·스테이지 승급 ---------- */
+/* ---------- v1.1.1 점수·포인트·스테이지 승급 ---------- */
 function addScore(base){
   const gain = Math.round(base * currentDiff().scoreMul);
   score += gain;
@@ -4335,7 +4335,7 @@ $('btnGiveUp').addEventListener('click', () => {
   setTimeout(showStartScreen, 450);
 });
 
-/* v1.1.0 새 버튼 — 시작 화면 · 난이도 · 상점 */
+/* v1.1.1 새 버튼 — 시작 화면 · 난이도 · 상점 */
 $('btnStart').addEventListener('click', () => {
   Sound.unlock(); Sound.tap();
   newGame();
