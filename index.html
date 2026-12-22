@@ -1195,6 +1195,7 @@ const TossBridge = (() => {
 
     /* 종료 — Screen.close() 실패·미지원이면 false (호출부가 로컬 재시작으로 처리) */
     async close(){
+      if (OFFLINE_EDITION) return false;   // 피클(오프라인)판: 안내 없이 시작 화면으로
       try{
         const S = sdk();
         if (S && S.Screen && can(S.Screen.close)){
