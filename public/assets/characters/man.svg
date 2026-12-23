@@ -1,18 +1,74 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
-<defs><filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#4a2d20" flood-opacity=".22"/></filter><radialGradient id="skin" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#FFE0C4"/><stop offset=".55" stop-color="#F3C5A0"/><stop offset="1" stop-color="#D79673"/></radialGradient></defs>
-<g filter="url(#sh)">
- <path d="M26 126 Q28 94 47 88 L81 88 Q100 94 102 126Z" fill="#7DB6EA" stroke="#4a3024" stroke-width="4"/>
- <path d="M49 89 Q64 104 79 89 L74 86 Q64 95 54 86Z" fill="#EAF6FF" stroke="#4a3024" stroke-width="3"/>
- <rect x="56" y="76" width="16" height="18" rx="6" fill="#D79673"/>
- <ellipse cx="64" cy="53" rx="35" ry="35" fill="url(#skin)" stroke="#4a3024" stroke-width="4"/>
- <ellipse cx="30" cy="57" rx="7" ry="10" fill="#F3C5A0" stroke="#4a3024" stroke-width="3"/>
- <ellipse cx="98" cy="57" rx="7" ry="10" fill="#F3C5A0" stroke="#4a3024" stroke-width="3"/>
- <path d="M30 47 Q33 20 65 19 Q96 19 99 45 Q88 36 78 43 Q61 26 50 42 Q40 35 30 47Z" fill="#3B2A21" stroke="#4a3024" stroke-width="3.5" stroke-linejoin="round"/>
- <path d="M41 54 q7 -5 14 0" fill="none" stroke="#3B2A21" stroke-width="3" stroke-linecap="round"/>
- <path d="M73 54 q7 -5 14 0" fill="none" stroke="#3B2A21" stroke-width="3" stroke-linecap="round"/>
- <ellipse cx="47" cy="60" rx="5.5" ry="7" fill="#38271F"/><ellipse cx="81" cy="60" rx="5.5" ry="7" fill="#38271F"/>
- <circle cx="45" cy="57" r="2.2" fill="#fff"/><circle cx="79" cy="57" r="2.2" fill="#fff"/>
- <ellipse cx="36" cy="70" rx="6" ry="3.5" fill="#F08E83" opacity=".55"/><ellipse cx="92" cy="70" rx="6" ry="3.5" fill="#F08E83" opacity=".55"/>
- <path d="M57 72 Q64 77 71 72" fill="none" stroke="#9A493D" stroke-width="3.2" stroke-linecap="round"/>
- <path d="M61 64 q3 2 6 0" fill="none" stroke="#C18160" stroke-width="2.2" stroke-linecap="round"/>
+<defs>
+  <radialGradient id="skin_man" cx="36%" cy="28%" r="82%">
+    <stop offset="0" stop-color="#FFE6CE"/><stop offset=".55" stop-color="#F7CBA6"/><stop offset="1" stop-color="#E0A079"/>
+  </radialGradient>
+  <linearGradient id="hair_man" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#7A5140"/><stop offset=".45" stop-color="#3D2A24"/><stop offset="1" stop-color="#2A1C18"/>
+  </linearGradient>
+  <linearGradient id="iris_man" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#22140F"/><stop offset=".55" stop-color="#3A2620"/><stop offset="1" stop-color="#B0623A"/>
+  </linearGradient>
+  <linearGradient id="eyeshade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0A0604" stop-opacity=".55"/><stop offset="1" stop-color="#0A0604" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="shirt_man" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#A8D1F2"/><stop offset=".55" stop-color="#7DB6EA"/><stop offset="1" stop-color="#639AD0"/>
+  </linearGradient>
+  <radialGradient id="blush_man">
+    <stop offset="0" stop-color="#FF8F8A" stop-opacity=".62"/><stop offset=".66" stop-color="#FF8F8A" stop-opacity=".30"/><stop offset="1" stop-color="#FF8F8A" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="headshade_man" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#82482E" stop-opacity="0"/><stop offset="1" stop-color="#82482E" stop-opacity=".22"/>
+  </radialGradient>
+  <filter id="sh_man" x="-20%" y="-20%" width="140%" height="150%">
+    <feDropShadow dx="0" dy="2.2" stdDeviation="1.6" flood-color="#4a2d20" flood-opacity=".22"/>
+  </filter>
+</defs>
+<g transform="translate(64 52) scale(34)" filter="url(#sh_man)" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="0" cy="1.78" rx="1.15" ry="0.28" fill="#5E4A38" fill-opacity=".14"/>
+<rect x="-0.75" y="0.84" width="1.50" height="1.14" rx="0.42" fill="url(#shirt_man)" stroke="#3C241A" stroke-opacity=".62" stroke-width="0.07"/>
+<path d="M -0.30 0.84 L 0 1.14 L 0.30 0.84 Z" fill="#EAF6FF" stroke="#3C241A" stroke-opacity=".5" stroke-width="0.035"/>
+<ellipse cx="-0.940" cy="0.12" rx="0.17" ry="0.24" fill="#F7CBA6" stroke="#3C241A" stroke-opacity=".62" stroke-width="0.07"/>
+<ellipse cx="-0.950" cy="0.14" rx="0.075" ry="0.125" fill="#E0A079" fill-opacity=".55"/>
+<ellipse cx="0.940" cy="0.12" rx="0.17" ry="0.24" fill="#F7CBA6" stroke="#3C241A" stroke-opacity=".62" stroke-width="0.07"/>
+<ellipse cx="0.950" cy="0.14" rx="0.075" ry="0.125" fill="#E0A079" fill-opacity=".55"/>
+<rect x="-0.93" y="-0.95" width="1.86" height="1.88" rx="0.70" fill="url(#skin_man)"/>
+<clipPath id="hc_man"><rect x="-0.93" y="-0.95" width="1.86" height="1.88" rx="0.70"/></clipPath>
+<g clip-path="url(#hc_man)"><ellipse cx="0" cy="0.62" rx="1.1" ry="0.55" fill="url(#headshade_man)"/><ellipse cx="-0.44" cy="-0.30" rx="0.36" ry="0.22" fill="#FFFFFF" fill-opacity=".18"/></g>
+<rect x="-0.93" y="-0.95" width="1.86" height="1.88" rx="0.70" fill="none" stroke="#3C241A" stroke-opacity=".62" stroke-width="0.07"/>
+<g clip-path="url(#hc_man)">
+<path d="M -1.04 -0.06 Q -1.16 -1.18 -0.10 -1.16 Q 0.68 -1.20 1.04 -0.52 Q 1.08 -0.26 1.00 -0.04 Q 0.86 -0.34 0.68 -0.52 Q 0.58 -0.18 0.32 -0.24 Q 0.24 -0.58 -0.04 -0.64 Q -0.18 -0.34 -0.40 -0.30 Q -0.58 -0.52 -0.70 -0.56 Q -0.86 -0.40 -0.96 -0.06 Z" fill="url(#hair_man)"/>
+<path d="M -0.56 -0.88 Q -0.12 -1.04 0.32 -0.92" fill="none" stroke="#7A5140" stroke-opacity=".85" stroke-width="0.085"/>
+<path d="M -0.30 -0.78 Q -0.02 -0.88 0.26 -0.82" fill="none" stroke="#7A5140" stroke-opacity=".45" stroke-width="0.045"/>
+</g>
+<path d="M 0.06 -1.02 Q 0.24 -1.38 0.52 -1.28" fill="none" stroke="#3D2A24" stroke-width="0.095"/>
+<path d="M -0.250 -0.180 Q -0.380 -0.270 -0.530 -0.190" fill="none" stroke="#3A251C" stroke-width="0.062"/>
+<path d="M 0.250 -0.180 Q 0.380 -0.270 0.530 -0.190" fill="none" stroke="#3A251C" stroke-width="0.062"/>
+<ellipse cx="-0.400" cy="0.120" rx="0.183" ry="0.217" fill="#FFFFFF" fill-opacity=".93"/>
+<ellipse cx="-0.400" cy="0.130" rx="0.150" ry="0.190" fill="url(#iris_man)"/>
+<clipPath id="ec_man"><ellipse cx="-0.400" cy="0.130" rx="0.150" ry="0.190"/></clipPath>
+<g clip-path="url(#ec_man)">
+<ellipse cx="-0.400" cy="0.255" rx="0.111" ry="0.095" fill="#FFD696" fill-opacity=".60"/>
+<rect x="-0.550" y="-0.070" width="0.300" height="0.180" fill="url(#eyeshade)"/>
+</g>
+<path d="M -0.550 0.130 A 0.150 0.190 0 0 1 -0.250 0.130" fill="none" stroke="#3A2620" stroke-width="0.055"/>
+<circle cx="-0.451" cy="0.040" r="0.058" fill="#FFFFFF"/>
+<circle cx="-0.343" cy="0.196" r="0.028" fill="#FFFFFF" fill-opacity=".8"/>
+<ellipse cx="0.400" cy="0.120" rx="0.183" ry="0.217" fill="#FFFFFF" fill-opacity=".93"/>
+<ellipse cx="0.400" cy="0.130" rx="0.150" ry="0.190" fill="url(#iris_man)"/>
+<clipPath id="ec_man"><ellipse cx="0.400" cy="0.130" rx="0.150" ry="0.190"/></clipPath>
+<g clip-path="url(#ec_man)">
+<ellipse cx="0.400" cy="0.255" rx="0.111" ry="0.095" fill="#FFD696" fill-opacity=".60"/>
+<rect x="0.250" y="-0.070" width="0.300" height="0.180" fill="url(#eyeshade)"/>
+</g>
+<path d="M 0.250 0.130 A 0.150 0.190 0 0 1 0.550 0.130" fill="none" stroke="#3A2620" stroke-width="0.055"/>
+<circle cx="0.349" cy="0.040" r="0.058" fill="#FFFFFF"/>
+<circle cx="0.457" cy="0.196" r="0.028" fill="#FFFFFF" fill-opacity=".8"/>
+<ellipse cx="-0.660" cy="0.40" rx="0.30" ry="0.22" fill="url(#blush_man)"/>
+<ellipse cx="-0.660" cy="0.40" rx="0.11" ry="0.06" fill="#FFFFFF" fill-opacity=".30"/>
+<ellipse cx="0.660" cy="0.40" rx="0.30" ry="0.22" fill="url(#blush_man)"/>
+<ellipse cx="0.660" cy="0.40" rx="0.11" ry="0.06" fill="#FFFFFF" fill-opacity=".30"/>
+<path d="M -0.032 0.27 Q 0 0.31 0.032 0.27" fill="none" stroke="#E0A079" stroke-width="0.042"/>
+<path d="M -0.155 0.45 Q -0.07 0.56 0 0.48 Q 0.07 0.56 0.155 0.45" fill="none" stroke="#3A2620" stroke-width="0.058"/>
 </g></svg>
