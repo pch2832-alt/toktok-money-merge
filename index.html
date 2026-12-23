@@ -1571,6 +1571,7 @@ const Sound = (() => {
   function synthBgmStart(){
     if (!enabled || !unlocked) return;
     const c = ensureCtx(); if (!c) return;
+    resumeCtx();              // iOS 는 새 AudioContext 가 suspended 로 시작할 수 있다
     if (!bgmGain || bgmGain.context !== c){
       try{
         bgmGain = c.createGain();
