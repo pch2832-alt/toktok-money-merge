@@ -17,6 +17,12 @@
      User.getAnonymousKey()                익명 사용자 키
      Screen.close()                        미니앱 닫기
      SafeArea.get() / SafeArea.subscribe() safe area 여백
+     ── v1.3.0 추가 ──
+     Share.createLink / Share.sendMessage  기록 자랑하기 공유 링크·네이티브 공유 시트
+     Review.request                        리뷰 요청 (세션당 1회, 신기록·Stage 5 도달 시)
+     contactsViral / Promotion.openContactsInvite  공유 리워드(친구 초대) 훅
+     Analytics.log / Analytics.click       퍼널 이벤트 기록 (안전 래퍼는 index.html TossBridge.track)
+     Clipboard.setText                     (폴백용) 공유 문구 복사
    ===================================================================== */
 import * as framework from '@apps-in-toss/web-framework';
 
@@ -43,6 +49,13 @@ try {
     /* v1.2.0 — 보상형 광고 v3 도메인 (GoogleAdMob 은 구버전 호환 폴백) */
     Ads: pick('Ads'),
     GoogleAdMob: pick('GoogleAdMob'),
+    /* v1.3.0 — 공유 · 리뷰 · 공유 리워드 · 분석 · 클립보드 */
+    Share: pick('Share'),
+    Review: pick('Review'),
+    contactsViral: pick('contactsViral'),
+    Promotion: pick('Promotion'),
+    Analytics: pick('Analytics'),
+    Clipboard: pick('Clipboard'),
   };
   try { window.dispatchEvent(new Event('toktok:toss-sdk-ready')); } catch (e) {}
 } catch (e) {
