@@ -1,11 +1,11 @@
 {
   "name": "toktok-money-merge",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "private": true,
-  "description": "졸부되기톡톡 v1.3.0 — 4단계 난이도·Stage 1~10(3만~110만원)·캐릭터 3종·코스튬 30종·제한시간·폭탄공 머지 퍼즐 + [바로 한 판]·첫 머지 가이드·오늘의 졸부(일일 미션 3·연속 출석·졸부 도감 15배지)·친구에게 자랑하기(공유·리뷰 요청)·이벤트 계측 (앱인토스 미니앱)",
+  "description": "졸부되기톡톡 v1.3.1 — 4단계 난이도·Stage 1~10(3만~110만원)·캐릭터 3종·코스튬 30종·제한시간·폭탄공 머지 퍼즐 + [바로 한 판]·첫 머지 가이드·오늘의 졸부(일일 미션 3·연속 출석·졸부 도감 15배지)·친구에게 자랑하기(공유·리뷰 요청)·이벤트 계측 (앱인토스 미니앱)",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && ait build && cp *.ait dist/toktok-money-merge.ait"
+    "build": "vite build && mv dist/og.png .og-keep.png && ait build && mv .og-keep.png dist/og.png && cp *.ait dist/toktok-money-merge.ait"
   },
   "dependencies": {
     "@apps-in-toss/web-framework": "^3.0.0"
